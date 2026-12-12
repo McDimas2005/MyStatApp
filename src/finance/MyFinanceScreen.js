@@ -253,10 +253,30 @@ function MoneyDialog({ goal, direction, reduceMotion, onClose, onRecord }) {
   );
 }
 
+function BudgetShortcut({ onPress }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Finance Management"
+      accessibilityHint="Open your monthly income and spending plan"
+      onPress={onPress}
+      style={({ pressed }) => [styles.budgetShortcut, pressed && styles.pressed]}
+    >
+      <View style={styles.goalIcon}><FinanceGlyph name="budget" /></View>
+      <View style={styles.budgetCopy}>
+        <Text style={styles.budgetTitle}>Finance Management</Text>
+        <Text style={styles.budgetDescription}>Plan your income and spending by month.</Text>
+      </View>
+      <FinanceGlyph name="next" size={17} />
+    </Pressable>
+  );
+}
+
 export default function MyFinanceScreen({ navigation }) {
   const { goals, loadError, retryLoad, recordMoney } = useFinanceGoals();
   const [movement, setMovement] = useState(null);
   const reduceMotion = useReducedMotion();
+  const openBudget = () => navigation.navigate('FinanceBudget');
 
   if (!goals) {
     return (
@@ -265,6 +285,7 @@ export default function MyFinanceScreen({ navigation }) {
           <>
             <FinanceError message="Couldn’t load your savings goals." />
             <FinanceButton title="Try again" onPress={retryLoad} />
+            <BudgetShortcut onPress={openBudget} />
           </>
         ) : (
           <ActivityIndicator accessibilityLabel="Loading savings goals" color={colors.accent} />
@@ -284,6 +305,7 @@ export default function MyFinanceScreen({ navigation }) {
         ListHeaderComponent={
           <>
             <SavingsSummary goals={goals} />
+            <BudgetShortcut onPress={openBudget} />
             <View style={styles.listHeader}>
               <Text accessibilityRole="header" style={styles.listTitle}>Purchase goals</Text>
               <FinanceButton
@@ -365,6 +387,14 @@ const styles = StyleSheet.create({
   heroMetric: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
   metricNumber: { color: colors.surface, fontSize: 16, fontWeight: '800' },
   metricText: { color: colors.onDarkMuted, fontSize: 13, fontWeight: '600' },
+  budgetShortcut: {
+    alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 10,
+    marginTop: 12, padding: 12, backgroundColor: colors.surface, borderRadius: 16,
+    borderWidth: 1, borderColor: colors.border, minHeight: 60,
+  },
+  budgetCopy: { flex: 1, gap: 3 },
+  budgetTitle: { color: colors.ink, fontWeight: '800', fontSize: 15 },
+  budgetDescription: { color: colors.muted, fontSize: 12, lineHeight: 17 },
   listHeader: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     marginTop: 22, marginBottom: 12, gap: 10,
