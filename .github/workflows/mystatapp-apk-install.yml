@@ -1,0 +1,39 @@
+name: Test the original MyStatApp APK on Android
+on:
+  push:
+    branches: [build/mystatapp-v1.1-apk]
+    paths: [.github/workflows/mystatapp-apk-install.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 49011617248
+          name: MyStatApp-1.1
+          github-token: ${{ github.token }}
+          path: original
+      - name: Verify the exact released APK
+        run: printf '%s  %s\n' cae0da13854e8a72b419cc3f77f46fc42fe3ffa325387aae27bdf6794c0c53ec original/MyStatApp-1.1.apk | sha256sum -c -
+      - name: Enable emulator acceleration
+        run: |
+          test -c /dev/kvm
+          sudo chmod a+rw /dev/kvm
+      - name: Install and launch MyStatApp on Android 14
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: |
+            adb shell getprop ro.build.version.release
+            adb install -r original/MyStatApp-1.1.apk
+            adb shell dumpsys package com.dimascorp.mystat | grep -E 'versionCode=2|versionName=1.1'
+            adb shell am start -W -n com.dimascorp.mystat/.MainActivity
+            adb shell pidof com.dimascorp.mystat

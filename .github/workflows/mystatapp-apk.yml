@@ -3,7 +3,7 @@ name: Build MyStatApp 1.1 APK
 on:
   push:
     branches: [build/mystatapp-v1.1-apk]
-    paths-ignore: [.github/workflows/mystatapp-apk.yml, .github/workflows/mystatapp-apk-integrity.yml]
+    paths-ignore: [.github/workflows/mystatapp-apk.yml, .github/workflows/mystatapp-apk-integrity.yml, .github/workflows/mystatapp-apk-install.yml]
   workflow_dispatch:
 
 permissions:
