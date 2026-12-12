@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/finance_widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_radar_shell"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:padding="9dp">
+        <TextView android:layout_width="match_parent" android:layout_height="14dp" android:text="@string/finance_widget_savings_title" android:textSize="11sp" android:textColor="@color/widget_chart_mint" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:fontFamily="sans-serif-medium" />
+        <TextView android:id="@+id/finance_widget_saved" android:layout_width="match_parent" android:layout_height="27dp" android:text="@string/finance_widget_zero" android:textSize="24sp" android:textColor="@color/widget_text_inverse" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:fontFamily="sans-serif-medium" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="24sp" android:autoSizeStepGranularity="1sp" />
+        <ProgressBar android:id="@+id/finance_widget_progress" style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="4dp"
+            android:layout_marginBottom="5dp" android:progressTint="@color/widget_chart_mint"
+            android:progressBackgroundTint="@color/widget_chart_track" />
+        <TextView android:id="@+id/finance_widget_goals" android:layout_width="match_parent" android:layout_height="14dp" android:text="@string/finance_widget_ready_preview" android:textSize="11sp" android:textColor="@color/widget_chart_label" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:fontFamily="sans-serif-medium" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="11sp" android:autoSizeStepGranularity="1sp" />
+</LinearLayout>

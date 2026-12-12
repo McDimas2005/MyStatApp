@@ -8,7 +8,7 @@ import useReducedMotion from '../hooks/useReducedMotion';
 import { FinanceButton, FinanceError, FinanceField, FinanceGlyph } from './FinanceControls';
 import { currentBudgetMonth, formatBudgetMonth, shiftBudgetMonth, summarizeBudget } from './budgetModel';
 import { formatRupiah } from './goalModel';
-import useBudgetPlan from './useBudgetPlan';
+import { useSharedBudgetPlan } from './useBudgetPlan';
 
 const warning = '#9B3D22';
 
@@ -200,7 +200,7 @@ function EntryEditor({ draft, monthLabel, reduceMotion, onClose, onSave, onDelet
 }
 
 export default function BudgetScreen() {
-  const { entries, loadError, retryLoad, saveEntry, toggleSettled, removeEntry } = useBudgetPlan();
+  const { entries, loadError, retryLoad, saveEntry, toggleSettled, removeEntry } = useSharedBudgetPlan();
   const [month, setMonth] = useState(currentBudgetMonth);
   const [draft, setDraft] = useState(null);
   const [error, setError] = useState('');

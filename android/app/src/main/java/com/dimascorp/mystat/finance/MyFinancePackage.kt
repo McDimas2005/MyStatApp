@@ -13,7 +13,7 @@ import com.facebook.react.uimanager.ViewManager
 
 class MyFinancePackage : ReactPackage {
   override fun createNativeModules(reactContext: ReactApplicationContext): List<NativeModule> =
-    listOf(MyFinanceLinksModule(reactContext))
+    listOf(MyFinanceLinksModule(reactContext), MyFinanceWidgetsModule(reactContext))
 
   override fun createViewManagers(
     reactContext: ReactApplicationContext,
