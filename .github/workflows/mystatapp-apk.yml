@@ -1,0 +1,43 @@
+name: Build MyStatApp 1.1 APK
+
+on:
+  push:
+    branches: [build/mystatapp-v1.1-apk]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: npm ci
+      - name: Install pinned Android tools
+        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'ndk;27.1.12297006' 'cmake;3.22.1'
+      - name: Build and verify the signed universal APK
+        run: |
+          rm -rf android/build android/app/.cxx android/local.properties
+          cd android
+          ./gradlew --no-daemon --console=plain --max-workers=2 -Dorg.gradle.java.home="$JAVA_HOME" :app:assembleRelease > "$RUNNER_TEMP/mystat-gradle.log" 2>&1 || { tail -n 100 "$RUNNER_TEMP/mystat-gradle.log" | cut -c 1-300; exit 1; }
+          apk=app/build/outputs/apk/release/app-release.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$apk"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$apk" | sed -n '/^package:/p; /^native-code:/p'
+          cp "$apk" "$RUNNER_TEMP/MyStatApp-1.1.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MyStatApp-1.1
+          path: ${{ runner.temp }}/MyStatApp-1.1.apk
+          if-no-files-found: error
+          retention-days: 7
