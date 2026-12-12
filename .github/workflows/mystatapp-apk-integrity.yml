@@ -1,0 +1,27 @@
+name: Check the original MyStatApp APK
+on:
+  push:
+    branches: [build/mystatapp-v1.1-apk]
+    paths: [.github/workflows/mystatapp-apk-integrity.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 49011617248
+          name: MyStatApp-1.1
+          github-token: ${{ github.token }}
+          path: original
+      - name: Check the APK payload and report the original size and hash
+        run: |
+          apk=original/MyStatApp-1.1.apk
+          unzip -tq "$apk"
+          unzip -p "$apk" AndroidManifest.xml > /dev/null
+          file "$apk"
+          stat --printf="APK bytes: %s\n" "$apk"
+          sha256sum "$apk"
