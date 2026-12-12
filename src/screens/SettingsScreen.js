@@ -1,6 +1,24 @@
 import React, { useState } from 'react';
-import { View, Button, Alert, StyleSheet, Text, Switch, ScrollView } from 'react-native';
+import { colors } from '../theme';
+import { View, Pressable, Alert, StyleSheet, Text, Switch, ScrollView } from 'react-native';
 import { useStats } from '../context/StatContext';
+
+function SettingsAction({ title, onPress, disabled = false, tone = 'primary' }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.action, styles[tone], disabled && styles.actionDisabled,
+        pressed && styles.actionPressed,
+      ]}
+    >
+      <Text style={[styles.actionLabel, styles[tone + 'Label']]}>{title}</Text>
+    </Pressable>
+  );
+}
 
 export default function SettingsScreen() {
   const [backupBusy, setBackupBusy] = useState(false);
@@ -101,8 +119,8 @@ export default function SettingsScreen() {
           <Switch
             value={compactNumbers}
             onValueChange={(value) => updateSettings({ compactNumbers: value })}
-            trackColor={{ false: '#cbd5e1', true: '#93c5fd' }}
-            thumbColor={compactNumbers ? '#0b3d91' : '#f8fafc'}
+            trackColor={{ false: colors.inputBorder, true: '#7CC5B6' }}
+            thumbColor={compactNumbers ? colors.accent : colors.surface}
           />
         </View>
       </View>
@@ -112,15 +130,15 @@ export default function SettingsScreen() {
         <Text style={styles.description}>
           Export a MyStat JSON backup file, then import it later to recover your progress on this device.
         </Text>
-        <Button
+        <SettingsAction
           title={backupBusy ? 'Working...' : 'Export Progress Backup'}
           onPress={handleExportBackup}
           disabled={backupBusy}
         />
         <View style={styles.spacer} />
-        <Button
+        <SettingsAction
           title="Import Progress Backup"
-          color="#0b3d91"
+          tone="secondary"
           onPress={handleImportBackup}
           disabled={backupBusy}
         />
@@ -131,13 +149,14 @@ export default function SettingsScreen() {
         <Text style={styles.description}>
           Apply a generated 21-day dataset across every core and skill to test charts, then restore your real data when you are done.
         </Text>
-        <Button
+        <SettingsAction
           title={hasSampleBackup ? 'Regenerate Sample Data' : 'Load 21-Day Sample Data'}
           onPress={handleApplySample}
         />
         <View style={styles.spacer} />
-        <Button
+        <SettingsAction
           title="Restore Real Data"
+          tone="secondary"
           onPress={handleRestoreRealData}
           disabled={!hasSampleBackup}
         />
@@ -148,9 +167,9 @@ export default function SettingsScreen() {
         <Text style={styles.description}>
           Reset only progress or wipe everything from this device.
         </Text>
-        <Button
+        <SettingsAction
           title="Reset Progress Only"
-          color="#d97706"
+          tone="warning"
           onPress={() => {
             resetProgress();
             Alert.alert(
@@ -160,9 +179,9 @@ export default function SettingsScreen() {
           }}
         />
         <View style={styles.spacer} />
-        <Button
+        <SettingsAction
           title="Reset All Data"
-          color="#b00020"
+          tone="danger"
           onPress={() => {
             resetAll();
             Alert.alert('Reset', 'All statistics cleared');
@@ -174,31 +193,45 @@ export default function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16, backgroundColor: '#f7f9fd' },
+  container: { flex: 1, padding: 16, backgroundColor: colors.canvas },
   contentContainer: { paddingBottom: 24 },
   card: {
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.surface,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#dbe7fb',
+    borderColor: colors.border,
     padding: 16,
     marginBottom: 16,
   },
-  title: { fontSize: 18, fontWeight: '700', color: '#0b3d91', marginBottom: 8 },
-  description: { fontSize: 14, color: '#243b53', marginBottom: 16, lineHeight: 20 },
-  spacer: { height: 12 },
+  title: { fontSize: 18, fontWeight: '700', color: colors.accent, marginBottom: 8 },
+  description: { fontSize: 14, color: colors.body, marginBottom: 16, lineHeight: 20 },
+  spacer: { height: 10 },
+  action: {
+    minHeight: 46, borderRadius: 14, justifyContent: 'center',
+    alignItems: 'center', paddingHorizontal: 14, paddingVertical: 11,
+  },
+  actionLabel: { color: colors.surface, fontSize: 14, fontWeight: '700', textAlign: 'center' },
+  primary: { backgroundColor: colors.accent },
+  secondary: { backgroundColor: colors.accentSoft },
+  secondaryLabel: { color: colors.accentDark },
+  warning: { backgroundColor: '#F9ECD3' },
+  warningLabel: { color: '#744400' },
+  danger: { backgroundColor: '#FBE6E5' },
+  dangerLabel: { color: '#912B30' },
+  actionDisabled: { opacity: 0.55 },
+  actionPressed: { opacity: 0.76 },
   switchRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#f8fbff',
+    backgroundColor: colors.raised,
     borderRadius: 16,
     paddingVertical: 14,
     paddingHorizontal: 14,
     borderWidth: 1,
-    borderColor: '#e6eefb',
+    borderColor: colors.border,
   },
   switchCopy: { flex: 1, paddingRight: 12 },
-  switchTitle: { fontSize: 15, fontWeight: '700', color: '#102a43' },
-  switchHint: { marginTop: 4, fontSize: 12, color: '#52637a' },
+  switchTitle: { fontSize: 15, fontWeight: '700', color: colors.ink },
+  switchHint: { marginTop: 4, fontSize: 12, color: colors.muted },
 });

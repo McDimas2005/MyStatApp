@@ -1,4 +1,5 @@
 import React, { useLayoutEffect, useMemo, useState } from 'react';
+import { colors } from '../theme';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { useStats } from '../context/StatContext';
 import { formatNumber, formatPercent } from '../utils/numberFormat';
@@ -63,9 +64,9 @@ export default function CoreStreakCalendarScreen({ navigation, route }) {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <View style={[styles.heroCard, { borderColor: core.color || '#0b3d91' }]}>
+      <View style={[styles.heroCard, { borderColor: core.color || colors.accent }]}>
         <View style={styles.heroCopy}>
-          <Text style={[styles.badge, { color: core.color || '#0b3d91' }]}>
+          <Text style={[styles.badge, { color: core.color || colors.accent }]}>
             {`${core.name} Core Streak`.toUpperCase()}
           </Text>
           <Text style={styles.heroNumber}>{formatNumber(summary.currentStreak, { compact: compactNumbers })}</Text>
@@ -74,7 +75,7 @@ export default function CoreStreakCalendarScreen({ navigation, route }) {
             {core.name} has {formatNumber(summary.totalCompletedDays, { compact: compactNumbers })} completed day{summary.totalCompletedDays === 1 ? '' : 's'} overall.
           </Text>
         </View>
-        <View style={[styles.heroGlow, { backgroundColor: core.color || '#0b3d91' }]}>
+        <View style={[styles.heroGlow, { backgroundColor: core.color || colors.accent }]}>
           <Text style={styles.heroGlowText}>BEST {formatNumber(summary.bestStreak, { compact: compactNumbers })}</Text>
         </View>
       </View>
@@ -164,15 +165,15 @@ export default function CoreStreakCalendarScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f7f9fd' },
+  container: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: 16, paddingBottom: 36 },
   heroCard: {
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.surface,
     borderRadius: 24,
     padding: 20,
     borderWidth: 1,
     marginBottom: 16,
-    shadowColor: '#0f172a',
+    shadowColor: colors.shadow,
     shadowOpacity: 0.06,
     shadowRadius: 12,
     elevation: 2,
@@ -180,7 +181,7 @@ const styles = StyleSheet.create({
   heroCopy: { maxWidth: '72%' },
   badge: {
     alignSelf: 'flex-start',
-    backgroundColor: '#eef4ff',
+    backgroundColor: colors.accentSoft,
     borderRadius: 999,
     overflow: 'hidden',
     paddingVertical: 6,
@@ -189,9 +190,9 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     letterSpacing: 0.8,
   },
-  heroNumber: { marginTop: 14, fontSize: 54, fontWeight: '800', color: '#0b3d91' },
+  heroNumber: { marginTop: 14, fontSize: 54, fontWeight: '800', color: colors.accent },
   heroLabel: { marginTop: -4, fontSize: 28, fontWeight: '700', color: '#f59e0b' },
-  heroSubtext: { marginTop: 10, fontSize: 13, color: '#52637a', lineHeight: 19 },
+  heroSubtext: { marginTop: 10, fontSize: 13, color: colors.muted, lineHeight: 19 },
   heroGlow: {
     position: 'absolute',
     top: 24,
@@ -201,24 +202,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     opacity: 0.92,
   },
-  heroGlowText: { color: '#fff', fontWeight: '800', fontSize: 12 },
+  heroGlowText: { color: colors.surface, fontWeight: '800', fontSize: 12 },
   insightCard: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 18,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#dbe7fb',
+    borderColor: colors.border,
   },
-  insightHeadline: { fontSize: 18, fontWeight: '700', color: '#0b3d91' },
-  insightText: { marginTop: 6, fontSize: 13, color: '#52637a', lineHeight: 19 },
-  sectionTitle: { marginTop: 18, marginBottom: 10, fontSize: 17, fontWeight: '700', color: '#102a43' },
+  insightHeadline: { fontSize: 18, fontWeight: '700', color: colors.accent },
+  insightText: { marginTop: 6, fontSize: 13, color: colors.muted, lineHeight: 19 },
+  sectionTitle: { marginTop: 18, marginBottom: 10, fontSize: 17, fontWeight: '700', color: colors.ink },
   calendarCard: {
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.surface,
     borderRadius: 24,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#dbe7fb',
-    shadowColor: '#0f172a',
+    borderColor: colors.border,
+    shadowColor: colors.shadow,
     shadowOpacity: 0.05,
     shadowRadius: 10,
     elevation: 2,
@@ -233,14 +234,14 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 999,
-    backgroundColor: '#eef4ff',
+    backgroundColor: colors.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  monthButtonText: { color: '#0b3d91', fontSize: 20, fontWeight: '700' },
-  monthTitle: { color: '#102a43', fontSize: 18, fontWeight: '700' },
+  monthButtonText: { color: colors.accent, fontSize: 20, fontWeight: '700' },
+  monthTitle: { color: colors.ink, fontSize: 18, fontWeight: '700' },
   weekdayRow: { flexDirection: 'row', marginBottom: 8 },
-  weekdayLabel: { flex: 1, textAlign: 'center', color: '#7b8794', fontWeight: '700', fontSize: 12 },
+  weekdayLabel: { flex: 1, textAlign: 'center', color: colors.subtle, fontWeight: '700', fontSize: 12 },
   weekRow: { flexDirection: 'row', marginBottom: 6 },
   dayCell: {
     flex: 1,
@@ -253,10 +254,10 @@ const styles = StyleSheet.create({
   dayCellOutside: { backgroundColor: 'transparent' },
   dayCellCompleted: { backgroundColor: '#ffd166', borderWidth: 1, borderColor: '#f59e0b' },
   dayCellToday: { borderWidth: 2, borderColor: '#7fd0ff' },
-  dayLabel: { color: '#52637a', fontSize: 14, fontWeight: '700' },
+  dayLabel: { color: colors.muted, fontSize: 14, fontWeight: '700' },
   dayLabelOutside: { color: 'transparent' },
   dayLabelCompleted: { color: '#7a3e00' },
-  dayLabelToday: { color: '#0b3d91' },
+  dayLabelToday: { color: colors.accent },
   legendRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -266,16 +267,16 @@ const styles = StyleSheet.create({
   legendItem: { flexDirection: 'row', alignItems: 'center', marginRight: 12, marginBottom: 8 },
   legendSwatch: { width: 14, height: 14, borderRadius: 999, marginRight: 6 },
   legendCompleted: { backgroundColor: '#ffd166' },
-  legendMissed: { backgroundColor: '#dbe7fb' },
+  legendMissed: { backgroundColor: colors.border },
   legendToday: { backgroundColor: '#7fd0ff' },
-  legendText: { color: '#52637a', fontSize: 12 },
+  legendText: { color: colors.muted, fontSize: 12 },
   emptyContainer: {
     flex: 1,
-    backgroundColor: '#f7f9fd',
+    backgroundColor: colors.canvas,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
   },
-  emptyTitle: { fontSize: 20, fontWeight: '700', color: '#0b3d91' },
-  emptyText: { marginTop: 8, fontSize: 14, color: '#4a5568', textAlign: 'center' },
+  emptyTitle: { fontSize: 20, fontWeight: '700', color: colors.accent },
+  emptyText: { marginTop: 8, fontSize: 14, color: colors.muted, textAlign: 'center' },
 });

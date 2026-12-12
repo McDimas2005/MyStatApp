@@ -1,9 +1,11 @@
 // src/navigation.js
-import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
+import React, { useEffect, useState } from 'react';
+import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Text } from 'react-native';
+import { AccessibilityInfo, Easing, StyleSheet, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+import { colors } from './theme';
 
 import HomeScreen from './screens/HomeScreen';
 import HabitsScreen from './screens/HabitsScreen';
@@ -48,45 +50,67 @@ const linking = {
   },
 };
 
-function getTabLabel(routeName) {
-  if (routeName === 'HomeTab') return 'Home';
-  if (routeName === 'AnalyticsTab') return 'Analytics';
-  if (routeName === 'SettingsTab') return 'Settings';
-  return routeName;
-}
+const tabs = {
+  HomeTab: {
+    label: 'Home',
+    icon: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v6H4a1 1 0 0 1-1-1z',
+  },
+  AnalyticsTab: {
+    label: 'Analytics',
+    icon: 'M4 3v16a1 1 0 0 0 1 1h15M8 15v-3m5 3V8m5 7V5',
+  },
+  SettingsTab: {
+    label: 'Settings',
+    icon: 'M4 7h3m5 0h8M4 12h9m5 0h2M4 17h4m5 0h7M7 7a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0m6 5a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0m-5 5a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0',
+  },
+};
 
-function getTabIcon(routeName) {
-  if (routeName === 'HomeTab') return '🏠';
-  if (routeName === 'AnalyticsTab') return '📊';
-  if (routeName === 'SettingsTab') return '⚙️';
-  return '⬤';
-}
+const navigationTheme = {
+  ...DefaultTheme,
+  colors: {
+    ...DefaultTheme.colors,
+    primary: colors.accent,
+    background: colors.canvas,
+    card: colors.surface,
+    text: colors.ink,
+    border: colors.border,
+  },
+};
 
-function renderTabLabel({ color }, routeName) {
-  const tabLabelStyle = [styles.tabLabel, { color }];
-  return <Text style={tabLabelStyle}>{getTabLabel(routeName)}</Text>;
-}
+const stackOptions = {
+  headerTintColor: colors.ink,
+  headerTitleStyle: { fontWeight: '700' },
+  headerShadowVisible: false,
+  contentStyle: { backgroundColor: colors.canvas },
+};
 
-function renderTabIcon({ color, size }, routeName) {
-  const tabIconStyle = [styles.tabIcon, { color, fontSize: size }];
-  return <Text style={tabIconStyle}>{getTabIcon(routeName)}</Text>;
-}
+const tabTransition = {
+  animation: 'timing',
+  config: { duration: 160, easing: Easing.out(Easing.cubic) },
+};
 
-function getTabScreenOptions({ route }) {
-  return {
-    headerShown: false,
-    tabBarLabel: (props) => renderTabLabel(props, route.name),
-    tabBarIcon: (props) => renderTabIcon(props, route.name),
-    tabBarActiveTintColor: '#0b3d91',
-    tabBarInactiveTintColor: '#6b7a90',
-  };
+function renderTabIcon({ color, focused }, icon) {
+  return (
+    <View style={[styles.tabIcon, focused && styles.activeTabIcon]}>
+      <Svg width={21} height={21} viewBox="0 0 24 24">
+        <Path
+          d={icon}
+          fill="none"
+          stroke={color}
+          strokeWidth={1.8}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </Svg>
+    </View>
+  );
 }
 
 // --- Stacks ---
 
 function HomeStack() {
   return (
-    <HomeStackNav.Navigator>
+    <HomeStackNav.Navigator screenOptions={stackOptions}>
       <HomeStackNav.Screen name="HomeMain" component={HomeScreen} options={{ title: 'Home' }} />
       <HomeStackNav.Screen name="AddCore" component={CoreFormScreen} options={{ title: 'Create Core' }} />
       <HomeStackNav.Screen name="EditCore" component={CoreFormScreen} options={{ title: 'Edit Core' }} />
@@ -106,7 +130,7 @@ function HomeStack() {
 
 function AnalyticsStack() {
   return (
-    <AnalyticsStackNav.Navigator>
+    <AnalyticsStackNav.Navigator screenOptions={stackOptions}>
       <AnalyticsStackNav.Screen name="AnalyticsMain" component={AnalyticsScreen} options={{ title: 'Analytics' }} />
       <AnalyticsStackNav.Screen
         name="CoreStreakCalendar"
@@ -119,7 +143,7 @@ function AnalyticsStack() {
 
 function SettingsStack() {
   return (
-    <SettingsStackNav.Navigator>
+    <SettingsStackNav.Navigator screenOptions={stackOptions}>
       <SettingsStackNav.Screen name="SettingsMain" component={SettingsScreen} options={{ title: 'Settings' }} />
     </SettingsStackNav.Navigator>
   );
@@ -128,9 +152,45 @@ function SettingsStack() {
 // --- Tab Navigator ---
 
 export default function RootNavigator() {
+  const [reduceMotion, setReduceMotion] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    let receivedUpdate = false;
+    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', (enabled) => {
+      receivedUpdate = true;
+      setReduceMotion(enabled);
+    });
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then((enabled) => {
+        if (active && !receivedUpdate) setReduceMotion(enabled);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+      subscription.remove();
+    };
+  }, []);
+
   return (
-    <NavigationContainer linking={linking}>
-      <Tab.Navigator screenOptions={getTabScreenOptions}>
+    <NavigationContainer linking={linking} theme={navigationTheme}>
+      <Tab.Navigator
+        screenOptions={({ route }) => {
+          const { label, icon } = tabs[route.name];
+          return {
+            headerShown: false,
+            tabBarLabel: label,
+            tabBarLabelStyle: styles.tabLabel,
+            tabBarIcon: (props) => renderTabIcon(props, icon),
+            tabBarActiveTintColor: colors.accentDark,
+            tabBarInactiveTintColor: colors.muted,
+            tabBarStyle: styles.tabBar,
+            tabBarItemStyle: styles.tabItem,
+            animation: reduceMotion ? 'none' : 'fade',
+            transitionSpec: reduceMotion ? undefined : tabTransition,
+          };
+        }}
+      >
         <Tab.Screen name="HomeTab" component={HomeStack} />
         <Tab.Screen name="AnalyticsTab" component={AnalyticsStack} />
         <Tab.Screen name="SettingsTab" component={SettingsStack} />
@@ -139,9 +199,20 @@ export default function RootNavigator() {
   );
 }
 
-const styles = {
-  tabLabel: {
-    fontSize: 11,
+const styles = StyleSheet.create({
+  tabBar: {
+    backgroundColor: colors.surface,
+    borderTopColor: colors.border,
+    elevation: 0,
   },
-  tabIcon: {},
-};
+  tabItem: { paddingVertical: 2 },
+  tabLabel: { fontSize: 11, fontWeight: '700' },
+  tabIcon: {
+    width: 50,
+    height: 26,
+    borderRadius: 13,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  activeTabIcon: { backgroundColor: colors.accentSoft },
+});

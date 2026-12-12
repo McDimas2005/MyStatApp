@@ -2,14 +2,15 @@ package com.dimascorp.mystat.widget
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
+import com.dimascorp.mystat.R
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.max
@@ -38,26 +39,33 @@ object WidgetRadarRenderer {
             0f,
             safeSize.toFloat(),
             safeSize.toFloat(),
-            Color.parseColor("#15396A"),
-            Color.parseColor("#0A2748"),
+            context.getColor(R.color.widget_radar_start),
+            context.getColor(R.color.widget_radar_end),
             Shader.TileMode.CLAMP,
           )
       }
     val borderPaint =
       Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        color = Color.argb(82, 230, 241, 255)
+        color = context.getColor(R.color.widget_radar_stroke)
         strokeWidth = 1f * density
       }
     val glowPaint =
       Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(64, 94, 168, 255)
-        maskFilter = BlurMaskFilter(18f * density, BlurMaskFilter.Blur.NORMAL)
+        shader =
+          RadialGradient(
+            center,
+            center,
+            radius,
+            context.getColor(R.color.widget_chart_glow),
+            Color.TRANSPARENT,
+            Shader.TileMode.CLAMP,
+          )
       }
 
-    canvas.drawRoundRect(panelRect, 32f * density, 32f * density, panelPaint)
-    canvas.drawRoundRect(panelRect, 32f * density, 32f * density, borderPaint)
-    canvas.drawCircle(center, center, radius * 0.88f, glowPaint)
+    canvas.drawRoundRect(panelRect, 22f * density, 22f * density, panelPaint)
+    canvas.drawRoundRect(panelRect, 22f * density, 22f * density, borderPaint)
+    canvas.drawCircle(center, center, radius, glowPaint)
 
     val cores = payload?.cores.orEmpty()
     if (cores.size < 3) {
@@ -69,12 +77,12 @@ object WidgetRadarRenderer {
     val ringPaint =
       Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        color = Color.argb(84, 219, 231, 251)
+        color = context.getColor(R.color.widget_chart_grid)
       }
     val axisPaint =
       Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        color = Color.argb(96, 180, 203, 235)
+        color = context.getColor(R.color.widget_chart_axis)
         strokeWidth = 1f * density
       }
     val polygonPaint =
@@ -87,20 +95,21 @@ object WidgetRadarRenderer {
             center - radius,
             0f,
             center + radius,
-            Color.argb(170, 106, 177, 255),
-            Color.argb(128, 55, 219, 194),
+            context.getColor(R.color.widget_chart_fill_start),
+            context.getColor(R.color.widget_chart_fill_end),
             Shader.TileMode.CLAMP,
           )
       }
     val polygonOutlinePaint =
       Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        color = Color.parseColor("#CFE2FF")
+        strokeJoin = Paint.Join.ROUND
+        color = context.getColor(R.color.widget_chart_mint)
         strokeWidth = 2f * density
       }
     val labelPaint =
       Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#EAF4FF")
+        color = context.getColor(R.color.widget_text_inverse)
         textAlign = Paint.Align.CENTER
         textSize = sp(context, 10f).toFloat()
         typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
@@ -111,7 +120,7 @@ object WidgetRadarRenderer {
       }
     val centerPaint =
       Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.WHITE
+        color = context.getColor(R.color.widget_text_inverse)
       }
 
     repeat(GRID_LEVELS) { index ->
@@ -160,12 +169,12 @@ object WidgetRadarRenderer {
     val emptyPaint =
       Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        color = Color.argb(120, 219, 231, 251)
+        color = context.getColor(R.color.widget_chart_grid)
         strokeWidth = 1.5f * density
       }
     val textPaint =
       Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#EAF4FF")
+        color = context.getColor(R.color.widget_text_inverse)
         textAlign = Paint.Align.CENTER
         textSize = sp(context, 11f).toFloat()
         typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)

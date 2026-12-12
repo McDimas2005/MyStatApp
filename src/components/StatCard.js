@@ -1,4 +1,5 @@
 import React from 'react';
+import { colors } from '../theme';
 import { View, Text, StyleSheet } from 'react-native';
 
 export default function StatCard({ name, progress, goal, unit, category }) {
@@ -20,7 +21,7 @@ export default function StatCard({ name, progress, goal, unit, category }) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     padding: 16,
     marginVertical: 8,
@@ -29,9 +30,9 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
     elevation: 2,
     borderWidth: 1,
-    borderColor: '#e6eefb',
+    borderColor: colors.border,
   },
-  name: { fontSize: 18, fontWeight: '700', color: '#0b3d91' }, // blue-accented title
-  meta: { fontSize: 12, color: '#6b7a90', marginTop: 2 },
-  data: { fontSize: 14, color: '#243b53', marginTop: 6 },
+  name: { fontSize: 18, fontWeight: '700', color: colors.accent }, // blue-accented title
+  meta: { fontSize: 12, color: colors.subtle, marginTop: 2 },
+  data: { fontSize: 14, color: colors.body, marginTop: 6 },
 });

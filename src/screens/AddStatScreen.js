@@ -1,4 +1,5 @@
 import React from 'react';
+import { colors } from '../theme';
 import { View, Alert, StyleSheet } from 'react-native';
 import StatInput from '../components/StatInput';
 import { useStats } from '../context/StatContext';
@@ -36,7 +37,7 @@ function AddStatScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16, backgroundColor: '#f7f9fd' },
+  container: { flex: 1, padding: 16, backgroundColor: colors.canvas },
 });
 
 export default AddStatScreen;

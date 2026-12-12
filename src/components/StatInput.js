@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { colors } from '../theme';
 import { View, TextInput, Button, StyleSheet } from 'react-native';
 
 export default function StatInput({ onSubmit }) {
@@ -57,9 +58,9 @@ const styles = StyleSheet.create({
   wrapper: { gap: 8, marginVertical: 8 },
   input: {
     borderWidth: 1,
-    borderColor: '#c8d6f0',
+    borderColor: colors.inputBorder,
     borderRadius: 10,
     padding: 10,
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
   },
 });

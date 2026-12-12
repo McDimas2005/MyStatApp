@@ -1,16 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { colors } from '../theme';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { formatNumber } from '../utils/numberFormat';
 
 const CHART_COLORS = {
-  track: '#e6eefb',
-  centerBg: '#ffffff',
-  title: '#102a43',
-  body: '#52637a',
-  accent: '#0b3d91',
-  border: '#e6eefb',
-  surface: '#f8fbff',
+  track: colors.border,
+  centerBg: colors.surface,
+  title: colors.ink,
+  body: colors.muted,
+  accent: colors.accent,
+  border: colors.border,
+  surface: colors.raised,
 };
 
 function polarToCartesian(centerX, centerY, radius, angleInDegrees) {
@@ -121,7 +122,7 @@ export default function CoreBalanceChart({ cores, totalScore, compactNumbers, st
                     cy={chart.size / 2}
                     r={chart.radius}
                     fill={segment.color || '#3b82f6'}
-                    stroke="#ffffff"
+                    stroke={colors.surface}
                     strokeWidth={2}
                     onPress={() =>
                       setSelectedCoreId((currentId) => (currentId === segment.id ? null : segment.id))
@@ -132,7 +133,7 @@ export default function CoreBalanceChart({ cores, totalScore, compactNumbers, st
                     key={segment.id}
                     d={segment.path}
                     fill={segment.color || '#3b82f6'}
-                    stroke="#ffffff"
+                    stroke={colors.surface}
                     strokeWidth={2}
                     transform={
                       selectedCoreId === segment.id
@@ -214,7 +215,7 @@ export default function CoreBalanceChart({ cores, totalScore, compactNumbers, st
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 22,
     padding: 18,
     borderWidth: 1,
@@ -231,7 +232,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     backgroundColor: CHART_COLORS.surface,
     borderWidth: 1,
-    borderColor: '#dbe7fb',
+    borderColor: colors.border,
   },
   chartCanvas: {
     alignItems: 'center',
@@ -240,13 +241,13 @@ const styles = StyleSheet.create({
   tooltip: {
     position: 'absolute',
     minWidth: 128,
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     paddingVertical: 8,
     paddingHorizontal: 10,
     borderWidth: 1,
-    borderColor: '#dbe7fb',
-    shadowColor: '#0f172a',
+    borderColor: colors.border,
+    shadowColor: colors.shadow,
     shadowOpacity: 0.08,
     shadowRadius: 8,
     elevation: 3,
@@ -265,7 +266,7 @@ const styles = StyleSheet.create({
     borderRadius: 11,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#eef4ff',
+    backgroundColor: colors.accentSoft,
     marginLeft: 10,
   },
   tooltipCloseText: { fontSize: 13, fontWeight: '800', color: CHART_COLORS.accent },
@@ -283,9 +284,9 @@ const styles = StyleSheet.create({
     minHeight: 76,
     paddingVertical: 10,
     paddingHorizontal: 10,
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#dbe7fb',
+    borderColor: colors.border,
   },
   legendSwatchRow: {
     flexDirection: 'row',
@@ -310,7 +311,7 @@ const styles = StyleSheet.create({
     padding: 16,
     backgroundColor: CHART_COLORS.surface,
     borderWidth: 1,
-    borderColor: '#dbe7fb',
+    borderColor: colors.border,
   },
   emptyTitle: { fontSize: 15, fontWeight: '700', color: CHART_COLORS.title },
   emptyText: { marginTop: 6, fontSize: 13, lineHeight: 19, color: CHART_COLORS.body },

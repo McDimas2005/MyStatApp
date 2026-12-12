@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { colors } from '../theme';
 import { ScrollView, View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import { useStats } from '../context/StatContext';
@@ -93,39 +94,39 @@ export default function SkillFormScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f7f9fd' },
+  container: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: 16, paddingBottom: 32 },
-  title: { fontSize: 22, fontWeight: '700', color: '#0b3d91' },
-  subtitle: { marginTop: 6, fontSize: 14, color: '#4a5568', lineHeight: 20 },
-  label: { marginTop: 18, marginBottom: 6, fontSize: 14, fontWeight: '600', color: '#243b53' },
+  title: { fontSize: 22, fontWeight: '700', color: colors.accent },
+  subtitle: { marginTop: 6, fontSize: 14, color: colors.muted, lineHeight: 20 },
+  label: { marginTop: 18, marginBottom: 6, fontSize: 14, fontWeight: '600', color: colors.body },
   input: {
     borderWidth: 1,
-    borderColor: '#c8d6f0',
+    borderColor: colors.inputBorder,
     borderRadius: 12,
     padding: 12,
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
   },
   pickerWrapper: {
     borderWidth: 1,
-    borderColor: '#c8d6f0',
+    borderColor: colors.inputBorder,
     borderRadius: 12,
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
   },
   primaryButton: {
     marginTop: 24,
-    backgroundColor: '#0b3d91',
+    backgroundColor: colors.accent,
     borderRadius: 12,
     alignItems: 'center',
     paddingVertical: 14,
   },
-  primaryButtonText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  primaryButtonText: { color: colors.surface, fontSize: 15, fontWeight: '700' },
   emptyContainer: {
     flex: 1,
-    backgroundColor: '#f7f9fd',
+    backgroundColor: colors.canvas,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
   },
-  emptyTitle: { fontSize: 20, fontWeight: '700', color: '#0b3d91' },
-  emptyText: { marginTop: 8, fontSize: 14, color: '#4a5568', textAlign: 'center', lineHeight: 20 },
+  emptyTitle: { fontSize: 20, fontWeight: '700', color: colors.accent },
+  emptyText: { marginTop: 8, fontSize: 14, color: colors.muted, textAlign: 'center', lineHeight: 20 },
 });

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { colors } from '../theme';
 import {
   View,
   Text,
@@ -91,7 +92,7 @@ export default function QuickLogScreen({ navigation }) {
         sections={groupedSections}
         keyExtractor={(item) => item.id}
         renderSectionHeader={({ section }) => (
-          <View style={[styles.coreHeader, { borderLeftColor: section.color || '#0b3d91' }]}>
+          <View style={[styles.coreHeader, { borderLeftColor: section.color || colors.accent }]}>
             <Text style={styles.coreTitle}>{section.name}</Text>
             <Text style={styles.coreScore}>Core Score {formatNumber(section.totalScore || 0, { compact: compactNumbers })}</Text>
           </View>
@@ -137,42 +138,40 @@ export default function QuickLogScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f7f9fd', paddingTop: 16 },
+  container: { flex: 1, backgroundColor: colors.canvas, paddingTop: 16 },
   title: {
     fontSize: 20,
     fontWeight: '700',
-    color: '#0b3d91',
+    color: colors.accent,
     paddingHorizontal: 16,
   },
   subtitle: {
     fontSize: 13,
-    color: '#4a5568',
+    color: colors.muted,
     marginTop: 6,
     marginBottom: 12,
     paddingHorizontal: 16,
   },
   listContent: { paddingHorizontal: 16, paddingBottom: 24 },
   coreHeader: {
-    backgroundColor: '#fff',
-    marginHorizontal: 16,
+    backgroundColor: colors.surface,
     marginBottom: 10,
     borderRadius: 14,
     paddingVertical: 14,
     paddingHorizontal: 14,
     borderWidth: 1,
-    borderColor: '#d8e4fb',
+    borderColor: colors.border,
     borderLeftWidth: 5,
   },
-  coreTitle: { fontSize: 18, fontWeight: '700', color: '#0b3d91' },
-  coreScore: { marginTop: 4, fontSize: 12, color: '#52637a' },
+  coreTitle: { fontSize: 18, fontWeight: '700', color: colors.accent },
+  coreScore: { marginTop: 4, fontSize: 12, color: colors.muted },
   skillCard: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     padding: 12,
     marginBottom: 14,
-    marginHorizontal: 16,
     borderWidth: 1,
-    borderColor: '#e6eefb',
+    borderColor: colors.border,
   },
   skillHeader: {
     flexDirection: 'row',
@@ -180,56 +179,60 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 10,
   },
-  skillTitle: { fontSize: 15, fontWeight: '700', color: '#243b53' },
-  skillScore: { fontSize: 12, color: '#52637a' },
+  skillTitle: { flex: 1, marginRight: 8, fontSize: 16, fontWeight: '700', color: colors.body },
+  skillScore: { fontSize: 12, color: colors.muted },
   habitCard: {
     borderTopWidth: 1,
-    borderTopColor: '#edf2fb',
+    borderTopColor: colors.divider,
     paddingTop: 12,
     marginTop: 2,
   },
-  name: { fontSize: 15, fontWeight: '700', color: '#243b53' },
-  meta: { marginTop: 4, fontSize: 12, color: '#6b7a90' },
-  stats: { marginTop: 6, fontSize: 12, color: '#243b53' },
+  name: { fontSize: 15, fontWeight: '700', color: colors.body },
+  meta: { marginTop: 4, fontSize: 12, color: colors.subtle },
+  stats: { marginTop: 6, fontSize: 12, color: colors.body },
   row: { flexDirection: 'row', alignItems: 'center', marginTop: 12 },
   input: {
     flex: 1,
     borderWidth: 1,
-    borderColor: '#c8d6f0',
+    borderColor: colors.inputBorder,
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     marginRight: 10,
+    minHeight: 46,
+    color: colors.ink,
   },
   button: {
-    backgroundColor: '#0b3d91',
+    backgroundColor: colors.accent,
     borderRadius: 10,
-    paddingVertical: 11,
+    minHeight: 46,
+    justifyContent: 'center',
+    paddingVertical: 10,
     paddingHorizontal: 18,
   },
-  buttonText: { color: '#fff', fontWeight: '700' },
+  buttonText: { color: colors.surface, fontWeight: '700' },
   emptyContainer: {
     flex: 1,
-    backgroundColor: '#f7f9fd',
+    backgroundColor: colors.canvas,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
   },
-  emptyTitle: { fontSize: 20, fontWeight: '700', color: '#0b3d91' },
+  emptyTitle: { fontSize: 20, fontWeight: '700', color: colors.accent },
   emptyText: {
     marginTop: 10,
     fontSize: 14,
-    color: '#4a5568',
+    color: colors.muted,
     textAlign: 'center',
     lineHeight: 20,
   },
   emptyButton: {
     marginTop: 16,
-    backgroundColor: '#0b3d91',
+    backgroundColor: colors.accent,
     borderRadius: 10,
     paddingVertical: 12,
     paddingHorizontal: 18,
   },
-  emptyButtonText: { color: '#fff', fontWeight: '700' },
+  emptyButtonText: { color: colors.surface, fontWeight: '700' },
 });

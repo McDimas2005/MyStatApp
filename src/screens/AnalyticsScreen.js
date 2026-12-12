@@ -1,8 +1,10 @@
 import React, { useMemo } from 'react';
+import { colors } from '../theme';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import CoreBalanceChart from '../components/CoreBalanceChart';
 import CoreBarChart from '../components/CoreBarChart';
 import CoreRadarChart from '../components/CoreRadarChart';
+import ScoreSummary from '../components/ScoreSummary';
 import { useStats } from '../context/StatContext';
 import { getCoreStreakSummary } from '../utils/coreStreaks';
 import { formatNumber } from '../utils/numberFormat';
@@ -55,20 +57,12 @@ export default function AnalyticsScreen({ navigation }) {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <View style={styles.heroCard}>
-        <Text style={styles.heroEyebrow}>Analytics Overview</Text>
-
-        <View style={styles.heroStatsRow}>
-          <View style={styles.heroStatCard}>
-            <Text style={styles.heroScoreNumber}>{formatNumber(totalScore, { compact: compactNumbers })}</Text>
-            <Text style={styles.heroScoreLabel}>Total Score</Text>
-          </View>
-          <View style={styles.heroStatCard}>
-            <Text style={styles.heroScoreNumber}>{formatNumber(averageScore, { compact: compactNumbers })}</Text>
-            <Text style={styles.heroScoreLabel}>Average Score</Text>
-          </View>
-        </View>
-      </View>
+      <ScoreSummary
+        title="Analytics Overview"
+        totalScore={totalScore}
+        averageScore={averageScore}
+        compactNumbers={compactNumbers}
+      />
 
       <View style={styles.metricsGrid}>
         {summaryMetrics.map((metric) => (
@@ -142,7 +136,7 @@ export default function AnalyticsScreen({ navigation }) {
         coreStreakCards.map((core) => (
           <TouchableOpacity
             key={core.id}
-            style={[styles.streakCard, { borderColor: core.color || '#0b3d91' }]}
+            style={[styles.streakCard, { borderColor: core.color || colors.accent }]}
             onPress={() => navigation.navigate('CoreStreakCalendar', { coreId: core.id })}
           >
             <View style={styles.streakHeader}>
@@ -150,7 +144,7 @@ export default function AnalyticsScreen({ navigation }) {
                 <Text style={styles.streakTitle}>{core.name}</Text>
                 <Text style={styles.streakSubtitle}>Tap to open monthly streak calendar</Text>
               </View>
-              <View style={[styles.streakBadge, { backgroundColor: core.color || '#0b3d91' }]}>
+              <View style={[styles.streakBadge, { backgroundColor: core.color || colors.accent }]}>
                 <Text style={styles.streakBadgeNumber}>{core.currentStreak}</Text>
                 <Text style={styles.streakBadgeLabel}>days</Text>
               </View>
@@ -196,87 +190,52 @@ export default function AnalyticsScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f7f9fd' },
+  container: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: 16, paddingBottom: 24 },
-  heroCard: {
-    backgroundColor: '#fff',
-    borderRadius: 26,
-    padding: 18,
-    borderWidth: 1,
-    borderColor: '#dbe7fb',
-    marginBottom: 16,
-    shadowColor: '#0f172a',
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    elevation: 2,
-  },
-  heroEyebrow: {
-    alignSelf: 'flex-start',
-    backgroundColor: '#eef4ff',
-    color: '#0b3d91',
-    borderRadius: 999,
-    overflow: 'hidden',
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 0.5,
-  },
-  heroStatsRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 16 },
-  heroStatCard: {
-    width: '48%',
-    backgroundColor: '#f8fbff',
-    borderRadius: 18,
-    paddingVertical: 14,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#edf2fb',
-  },
-  heroScoreNumber: { color: '#0b3d91', fontSize: 28, fontWeight: '800' },
-  heroScoreLabel: { marginTop: 4, color: '#52637a', fontSize: 12, fontWeight: '700' },
   metricsGrid: {
+    marginTop: 16,
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginBottom: 6,
   },
   metricCard: {
     width: '31%',
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.surface,
     borderRadius: 20,
     paddingVertical: 16,
     paddingHorizontal: 12,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#e6eefb',
+    borderColor: colors.border,
   },
-  metricAccent: { width: 34, height: 6, borderRadius: 999, marginBottom: 12 },
-  metricValue: { fontSize: 28, fontWeight: '800', color: '#102a43' },
-  metricLabel: { marginTop: 6, fontSize: 13, fontWeight: '700', color: '#52637a' },
-  sectionTitle: { fontSize: 18, fontWeight: '700', color: '#102a43', marginTop: 12 },
-  empty: { marginTop: 8, fontSize: 13, color: '#6b7a90' },
+  metricAccent: { width: 24, height: 4, borderRadius: 999, marginBottom: 12 },
+  metricValue: { fontSize: 28, fontWeight: '800', color: colors.ink, fontVariant: ['tabular-nums'] },
+  metricLabel: { marginTop: 6, fontSize: 13, fontWeight: '700', color: colors.muted },
+  sectionTitle: { fontSize: 20, fontWeight: '800', color: colors.ink, marginTop: 16 },
+  empty: { marginTop: 8, fontSize: 13, color: colors.subtle },
   chartWrapper: {
     marginTop: 8,
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 18,
     paddingVertical: 8,
     paddingHorizontal: 8,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#e6eefb',
+    borderColor: colors.border,
   },
   chartWrapperSpaced: { marginTop: 12 },
   chartHeader: { width: '100%', paddingHorizontal: 6, paddingTop: 8, marginBottom: 8 },
-  chartTitle: { fontSize: 16, fontWeight: '700', color: '#102a43' },
-  chartSubtitle: { marginTop: 4, fontSize: 12, color: '#6b7a90' },
+  chartTitle: { fontSize: 16, fontWeight: '700', color: colors.ink },
+  chartSubtitle: { marginTop: 4, fontSize: 12, color: colors.subtle },
   balanceChartCard: { marginTop: 8 },
   analyticsRadarCard: { marginTop: 12 },
   streakCard: {
     marginTop: 10,
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.surface,
     borderRadius: 22,
     padding: 16,
     borderWidth: 1,
-    shadowColor: '#0f172a',
+    shadowColor: colors.shadow,
     shadowOpacity: 0.05,
     shadowRadius: 10,
     elevation: 2,
@@ -286,8 +245,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  streakTitle: { color: '#102a43', fontSize: 18, fontWeight: '700' },
-  streakSubtitle: { marginTop: 4, color: '#7b8794', fontSize: 12 },
+  streakTitle: { color: colors.ink, fontSize: 18, fontWeight: '700' },
+  streakSubtitle: { marginTop: 4, color: colors.subtle, fontSize: 12 },
   streakBadge: {
     minWidth: 74,
     borderRadius: 18,
@@ -295,15 +254,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     alignItems: 'center',
   },
-  streakBadgeNumber: { color: '#fff', fontSize: 22, fontWeight: '800' },
-  streakBadgeLabel: { color: '#fff', fontSize: 11, fontWeight: '700' },
+  streakBadgeNumber: { color: colors.surface, fontSize: 22, fontWeight: '800' },
+  streakBadgeLabel: { color: colors.surface, fontSize: 11, fontWeight: '700' },
   streakMetaRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginTop: 14,
     marginBottom: 14,
   },
-  streakMeta: { color: '#52637a', fontSize: 12 },
+  streakMeta: { color: colors.muted, fontSize: 12 },
   recentTrackRow: { flexDirection: 'row', justifyContent: 'space-between' },
   recentTrackDot: {
     width: 38,
@@ -313,9 +272,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   recentTrackDotDone: { backgroundColor: '#ffd166' },
-  recentTrackDotMissed: { backgroundColor: '#dbe7fb' },
+  recentTrackDotMissed: { backgroundColor: colors.border },
   recentTrackDotToday: { borderWidth: 2, borderColor: '#7fd0ff' },
-  recentTrackLabel: { color: '#52637a', fontSize: 12, fontWeight: '700' },
+  recentTrackLabel: { color: colors.muted, fontSize: 12, fontWeight: '700' },
   recentTrackLabelDone: { color: '#7a3e00' },
-  placeholder: { marginTop: 8, fontSize: 13, color: '#4a5568' },
+  placeholder: { marginTop: 8, fontSize: 13, color: colors.muted },
 });

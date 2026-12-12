@@ -1,4 +1,5 @@
 import React from 'react';
+import { colors } from '../theme';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, Alert } from 'react-native';
 import { useStats } from '../context/StatContext';
 import { formatNumber } from '../utils/numberFormat';
@@ -85,37 +86,37 @@ export default function SkillDetailScreen({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16, backgroundColor: '#f7f9fd' },
+  container: { flex: 1, padding: 16, backgroundColor: colors.canvas },
   skillCard: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#e6eefb',
+    borderColor: colors.border,
     marginBottom: 16,
   },
-  skillName: { fontSize: 20, fontWeight: '700', color: '#0b3d91' },
-  skillCore: { marginTop: 6, fontSize: 14, color: '#6b7a90' },
-  skillScore: { marginTop: 4, fontSize: 14, color: '#243b53' },
+  skillName: { fontSize: 20, fontWeight: '700', color: colors.accent },
+  skillCore: { marginTop: 6, fontSize: 14, color: colors.subtle },
+  skillScore: { marginTop: 4, fontSize: 14, color: colors.body },
   actionRow: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 12 },
   primaryAction: {
-    backgroundColor: '#0b3d91',
+    backgroundColor: colors.accent,
     borderRadius: 999,
     paddingVertical: 10,
     paddingHorizontal: 14,
     marginRight: 8,
     marginBottom: 8,
   },
-  primaryActionText: { color: '#fff', fontWeight: '700', fontSize: 12 },
+  primaryActionText: { color: colors.surface, fontWeight: '700', fontSize: 12 },
   secondaryAction: {
-    backgroundColor: '#e6eefb',
+    backgroundColor: colors.border,
     borderRadius: 999,
     paddingVertical: 10,
     paddingHorizontal: 14,
     marginRight: 8,
     marginBottom: 8,
   },
-  secondaryActionText: { color: '#0b3d91', fontWeight: '700', fontSize: 12 },
+  secondaryActionText: { color: colors.accent, fontWeight: '700', fontSize: 12 },
   dangerAction: {
     backgroundColor: '#fee2e2',
     borderRadius: 999,
@@ -124,17 +125,17 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   dangerActionText: { color: '#b91c1c', fontWeight: '700', fontSize: 12 },
-  sectionTitle: { fontSize: 16, fontWeight: '600', color: '#0b3d91', marginBottom: 8 },
+  sectionTitle: { fontSize: 16, fontWeight: '600', color: colors.accent, marginBottom: 8 },
   habitCard: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 10,
     padding: 12,
     marginBottom: 10,
     borderWidth: 1,
-    borderColor: '#e6eefb',
+    borderColor: colors.border,
   },
-  habitName: { fontSize: 15, fontWeight: '600', color: '#243b53' },
-  habitMeta: { marginTop: 4, fontSize: 12, color: '#6b7a90' },
-  habitStats: { marginTop: 4, fontSize: 12, color: '#243b53' },
-  empty: { fontSize: 13, color: '#6b7a90', marginTop: 8 },
+  habitName: { fontSize: 15, fontWeight: '600', color: colors.body },
+  habitMeta: { marginTop: 4, fontSize: 12, color: colors.subtle },
+  habitStats: { marginTop: 4, fontSize: 12, color: colors.body },
+  empty: { fontSize: 13, color: colors.subtle, marginTop: 8 },
 });

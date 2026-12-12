@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { memo, useEffect, useMemo, useState } from 'react';
+import { colors } from '../theme';
 import {
   Pressable,
   StyleSheet,
@@ -12,15 +13,15 @@ import { formatNumber } from '../utils/numberFormat';
 
 const RADAR_GRID_LEVELS = 4;
 const RADAR_COLORS = {
-  panel: '#f8fbff',
-  border: '#dbe7fb',
-  grid: '#c8d6f0',
-  axis: '#9fb6dc',
-  stroke: '#0b3d91',
-  fill: 'rgba(11, 61, 145, 0.14)',
-  point: '#0b3d91',
-  label: '#52637a',
-  center: '#0b3d91',
+  panel: colors.raised,
+  border: colors.border,
+  grid: colors.inputBorder,
+  axis: colors.inputBorder,
+  stroke: colors.accent,
+  fill: 'rgba(9, 104, 93, 0.19)',
+  point: colors.accent,
+  label: colors.muted,
+  center: colors.accent,
 };
 
 function shortenCoreLabel(name) {
@@ -41,7 +42,7 @@ function buildRadarPoints(cores, radius, centerX, centerY, scale) {
     .join(' ');
 }
 
-export default function CoreRadarChart({
+function CoreRadarChart({
   cores,
   averageScoreTarget,
   compactNumbers,
@@ -171,7 +172,8 @@ export default function CoreRadarChart({
               points={chart.polygonPoints}
               fill={RADAR_COLORS.fill}
               stroke={RADAR_COLORS.stroke}
-              strokeWidth="3"
+              strokeWidth="2.5"
+              strokeLinejoin="round"
             />
 
             <Circle cx={chart.center} cy={chart.center} r="4" fill={RADAR_COLORS.center} />
@@ -186,6 +188,8 @@ export default function CoreRadarChart({
                     cy={pointY}
                     r={isSelected ? '6' : '4.5'}
                     fill={core.color || RADAR_COLORS.point}
+                    stroke={colors.surface}
+                    strokeWidth={1.4}
                   />
                   <SvgText
                     x={labelX}
@@ -318,16 +322,18 @@ export default function CoreRadarChart({
   );
 }
 
+export default memo(CoreRadarChart);
+
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 22,
     padding: 18,
     borderWidth: 1,
-    borderColor: '#e6eefb',
+    borderColor: colors.border,
   },
-  title: { fontSize: 18, fontWeight: '800', color: '#102a43' },
-  subtitle: { marginTop: 6, fontSize: 13, lineHeight: 19, color: '#52637a' },
+  title: { fontSize: 18, fontWeight: '800', color: colors.ink },
+  subtitle: { marginTop: 6, fontSize: 13, lineHeight: 19, color: colors.muted },
   stage: {
     marginTop: 16,
     borderRadius: 24,
@@ -349,12 +355,12 @@ const styles = StyleSheet.create({
     marginTop: 16,
     borderRadius: 20,
     padding: 16,
-    backgroundColor: '#f8fbff',
+    backgroundColor: colors.raised,
     borderWidth: 1,
-    borderColor: '#dbe7fb',
+    borderColor: colors.border,
   },
-  emptyTitle: { fontSize: 15, fontWeight: '700', color: '#102a43' },
-  emptyText: { marginTop: 6, fontSize: 13, lineHeight: 19, color: '#52637a' },
+  emptyTitle: { fontSize: 15, fontWeight: '700', color: colors.ink },
+  emptyText: { marginTop: 6, fontSize: 13, lineHeight: 19, color: colors.muted },
   legend: { marginTop: 14 },
   legendItem: {
     flexDirection: 'row',
@@ -362,9 +368,9 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     paddingVertical: 12,
     paddingHorizontal: 12,
-    backgroundColor: '#f8fbff',
+    backgroundColor: colors.raised,
     borderWidth: 1,
-    borderColor: '#e6eefb',
+    borderColor: colors.divider,
   },
   legendItemSpaced: { marginTop: 10 },
   legendSwatch: {
@@ -374,28 +380,29 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   legendText: { flex: 1 },
-  legendName: { fontSize: 15, fontWeight: '700', color: '#102a43' },
-  legendHint: { marginTop: 2, fontSize: 12, color: '#7b8794' },
+  legendName: { fontSize: 15, fontWeight: '700', color: colors.ink },
+  legendHint: { marginTop: 2, fontSize: 12, color: colors.subtle },
   legendScoreBadge: {
-    backgroundColor: '#ffffff',
-    borderRadius: 18,
+    backgroundColor: colors.accentSoft,
+    borderRadius: 12,
+    marginLeft: 8,
     paddingVertical: 8,
     paddingHorizontal: 12,
     alignItems: 'center',
     minWidth: 78,
   },
-  legendScore: { fontSize: 15, fontWeight: '800', color: '#0b3d91' },
-  meta: { marginTop: 14, fontSize: 12, fontWeight: '700', color: '#7b8794' },
+  legendScore: { fontSize: 15, fontWeight: '800', color: colors.accent, fontVariant: ['tabular-nums'] },
+  meta: { marginTop: 14, fontSize: 12, fontWeight: '700', color: colors.subtle },
   tooltip: {
     position: 'absolute',
     minWidth: 108,
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     paddingVertical: 8,
     paddingHorizontal: 10,
     borderWidth: 1,
-    borderColor: '#dbe7fb',
-    shadowColor: '#0f172a',
+    borderColor: colors.border,
+    shadowColor: colors.shadow,
     shadowOpacity: 0.08,
     shadowRadius: 8,
     elevation: 3,
@@ -405,16 +412,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  tooltipTitle: { fontSize: 12, fontWeight: '700', color: '#102a43' },
-  tooltipValue: { marginTop: 2, fontSize: 12, fontWeight: '800', color: '#0b3d91' },
+  tooltipTitle: { fontSize: 12, fontWeight: '700', color: colors.ink },
+  tooltipValue: { marginTop: 2, fontSize: 12, fontWeight: '800', color: colors.accent },
   tooltipCloseButton: {
     width: 22,
     height: 22,
     borderRadius: 11,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#eef4ff',
+    backgroundColor: colors.accentSoft,
     marginLeft: 10,
   },
-  tooltipCloseText: { fontSize: 13, fontWeight: '800', color: '#0b3d91' },
+  tooltipCloseText: { fontSize: 13, fontWeight: '800', color: colors.accent },
 });

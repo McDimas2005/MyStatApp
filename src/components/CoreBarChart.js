@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { colors } from '../theme';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Line, Rect, Text as SvgText } from 'react-native-svg';
 
@@ -53,7 +54,7 @@ export default function CoreBarChart({ cores, values, valueFormatter, yAxisSuffi
               y1={y}
               x2={chart.width - chart.paddingHorizontal}
               y2={y}
-              stroke="#dbe7fb"
+              stroke={colors.border}
               strokeWidth="1"
             />
           );
@@ -88,7 +89,7 @@ export default function CoreBarChart({ cores, values, valueFormatter, yAxisSuffi
               <SvgText
                 x={x + chart.barWidth / 2}
                 y={chart.height - 14}
-                fill="#52637a"
+                fill={colors.muted}
                 fontSize="11"
                 fontWeight="700"
                 textAnchor="middle"
@@ -113,6 +114,6 @@ const styles = StyleSheet.create({
   axisHint: {
     marginTop: 2,
     fontSize: 12,
-    color: '#6b7a90',
+    color: colors.subtle,
   },
 });

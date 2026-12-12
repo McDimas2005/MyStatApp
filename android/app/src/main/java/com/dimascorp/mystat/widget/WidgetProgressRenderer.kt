@@ -3,11 +3,11 @@ package com.dimascorp.mystat.widget
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader
+import com.dimascorp.mystat.R
 import kotlin.math.max
 import kotlin.math.min
 
@@ -74,26 +74,26 @@ object WidgetProgressRenderer {
             0f,
             safeWidth.toFloat(),
             safeHeight.toFloat(),
-            Color.parseColor("#15396A"),
-            Color.parseColor("#0A2748"),
+            context.getColor(R.color.widget_radar_start),
+            context.getColor(R.color.widget_radar_end),
             Shader.TileMode.CLAMP,
           )
       }
     val titlePaint =
       Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#EAF4FF")
+        color = context.getColor(R.color.widget_chart_mint)
         textSize = sp(context, 13f).toFloat()
         typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
       }
     val labelPaint =
       Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#DCEBFF")
+        color = context.getColor(R.color.widget_chart_label)
         textSize = sp(context, 11f).toFloat()
         typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
       }
     val valuePaint =
       Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.WHITE
+        color = context.getColor(R.color.widget_text_inverse)
         textAlign = Paint.Align.RIGHT
         textSize = sp(context, 11f).toFloat()
         typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
@@ -101,7 +101,7 @@ object WidgetProgressRenderer {
     val trackPaint =
       Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.argb(72, 219, 231, 251)
+        color = context.getColor(R.color.widget_chart_track)
       }
     val barPaint =
       Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -109,13 +109,13 @@ object WidgetProgressRenderer {
       }
     val emptyPaint =
       Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#BFD4EA")
+        color = context.getColor(R.color.widget_chart_muted)
         textAlign = Paint.Align.CENTER
         textSize = sp(context, 12f).toFloat()
         typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
       }
 
-    canvas.drawRoundRect(panelRect, 28f * density, 28f * density, panelPaint)
+    canvas.drawRoundRect(panelRect, 22f * density, 22f * density, panelPaint)
     canvas.drawText(title, 20f * density, 28f * density, titlePaint)
 
     val cores = payload?.cores.orEmpty()
@@ -136,7 +136,6 @@ object WidgetProgressRenderer {
       val progress = min(max(valueProvider(core), 0.0), 1.0)
       val valueLabel = labelProvider(progress, core)
 
-      labelPaint.color = Color.parseColor("#DCEBFF")
       canvas.drawText(core.label, barLeft, labelBaseline, labelPaint)
       canvas.drawText(valueLabel, barRight, labelBaseline, valuePaint)
 

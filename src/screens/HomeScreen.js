@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
+import { colors } from '../theme';
 import {
   Alert,
   Modal,
@@ -10,9 +11,26 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import CoreRadarChart from '../components/CoreRadarChart';
+import ScoreSummary from '../components/ScoreSummary';
 import { useStats } from '../context/StatContext';
 import { formatNumber } from '../utils/numberFormat';
+
+function PencilIcon() {
+  return (
+    <Svg width={18} height={18} viewBox="0 0 24 24">
+      <Path
+        d="M13.5 6.5l4 4M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4L4.5 15.5 4 20z"
+        fill="none"
+        stroke={colors.accent}
+        strokeWidth={1.7}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
 
 export default function HomeScreen({ navigation }) {
   const {
@@ -33,6 +51,11 @@ export default function HomeScreen({ navigation }) {
   const averageScore = useMemo(
     () => (cores.length ? totalScore / cores.length : 0),
     [cores.length, totalScore],
+  );
+
+  const openCore = useCallback(
+    (core) => navigation.navigate('CoreDetail', { id: core.id }),
+    [navigation],
   );
 
   if (loading) {
@@ -77,56 +100,52 @@ export default function HomeScreen({ navigation }) {
   return (
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.heroCard}>
-          <Text style={styles.heroEyebrow}>MyStat Dashboard</Text>
+        <ScoreSummary
+          title="MyStat Dashboard"
+          totalScore={totalScore}
+          averageScore={averageScore}
+          compactNumbers={compactNumbers}
+        />
 
-          <View style={styles.heroStatsRow}>
-            <View style={styles.heroStatCard}>
-              <Text style={styles.heroStatNumber}>
-                {formatNumber(totalScore, { compact: compactNumbers })}
-              </Text>
-              <Text style={styles.heroStatLabel}>Total Score</Text>
-            </View>
-            <View style={styles.heroStatCard}>
-              <Text style={styles.heroStatNumber}>
-                {formatNumber(averageScore, { compact: compactNumbers })}
-              </Text>
-              <Text style={styles.heroStatLabel}>Average Score</Text>
-            </View>
-          </View>
+        <CoreRadarChart
+          cores={cores}
+          averageScoreTarget={averageScoreTarget}
+          compactNumbers={compactNumbers}
+          title="Core Stats (Your Hero Attributes)"
+          subtitle={`Outer ring = Average Score Target ${formatNumber(averageScoreTarget, {
+            compact: compactNumbers,
+          })}.`}
+          style={styles.heroRadarCard}
+          onPressCore={openCore}
+        />
 
-          <CoreRadarChart
-            cores={cores}
-            averageScoreTarget={averageScoreTarget}
-            compactNumbers={compactNumbers}
-            title="Core Stats (Your Hero Attributes)"
-            subtitle={`Outer ring = Average Score Target ${formatNumber(averageScoreTarget, {
-              compact: compactNumbers,
-            })}.`}
-            style={styles.heroRadarCard}
-            onPressCore={(core) => navigation.navigate('CoreDetail', { id: core.id })}
-          />
-
-          <TouchableOpacity
-            style={styles.targetCardFull}
-            onPress={() => openTargetEditor('totalScoreTarget')}
-          >
+        <TouchableOpacity
+          style={styles.targetCardFull}
+          accessibilityRole="button"
+          onPress={() => openTargetEditor('totalScoreTarget')}
+        >
+          <View style={styles.targetCopy}>
             <Text style={styles.targetLabel}>Total Score Target</Text>
             <Text style={styles.targetValue}>
               {formatNumber(totalScoreTarget, { compact: compactNumbers })}
             </Text>
-          </TouchableOpacity>
+          </View>
+          <View style={styles.targetIcon}><PencilIcon /></View>
+        </TouchableOpacity>
 
-          <TouchableOpacity
-            style={styles.targetCardFull}
-            onPress={() => openTargetEditor('averageScoreTarget')}
-          >
+        <TouchableOpacity
+          style={styles.targetCardFull}
+          accessibilityRole="button"
+          onPress={() => openTargetEditor('averageScoreTarget')}
+        >
+          <View style={styles.targetCopy}>
             <Text style={styles.targetLabel}>Average Score Target</Text>
             <Text style={styles.targetValue}>
               {formatNumber(averageScoreTarget, { compact: compactNumbers })}
             </Text>
-          </TouchableOpacity>
-        </View>
+          </View>
+          <View style={styles.targetIcon}><PencilIcon /></View>
+        </TouchableOpacity>
       </ScrollView>
 
       <View style={styles.fabRow}>
@@ -175,55 +194,31 @@ export default function HomeScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f7f9fd' },
+  container: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: 16, paddingBottom: 128 },
-  heroCard: {
-    backgroundColor: '#fff',
-    borderRadius: 26,
-    padding: 18,
-    borderWidth: 1,
-    borderColor: '#dbe7fb',
-    shadowColor: '#0f172a',
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    elevation: 2,
-  },
-  heroEyebrow: {
-    alignSelf: 'flex-start',
-    backgroundColor: '#eef4ff',
-    color: '#0b3d91',
-    borderRadius: 999,
-    overflow: 'hidden',
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 0.5,
-  },
-  heroStatsRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 16 },
-  heroStatCard: {
-    width: '48%',
-    backgroundColor: '#f8fbff',
-    borderRadius: 18,
-    paddingVertical: 14,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#edf2fb',
-  },
   heroRadarCard: { marginTop: 16 },
-  heroStatNumber: { fontSize: 26, fontWeight: '800', color: '#0b3d91' },
-  heroStatLabel: { marginTop: 4, fontSize: 12, fontWeight: '700', color: '#52637a' },
   targetCardFull: {
-    backgroundColor: '#ffffff',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    backgroundColor: colors.surface,
     borderRadius: 18,
     paddingVertical: 14,
     paddingHorizontal: 14,
     borderWidth: 1,
-    borderColor: '#dbe7fb',
+    borderColor: colors.border,
     marginTop: 12,
   },
-  targetLabel: { fontSize: 11, fontWeight: '700', color: '#7b8794', textTransform: 'uppercase' },
-  targetValue: { marginTop: 8, fontSize: 24, fontWeight: '800', color: '#102a43' },
+  targetCopy: { flex: 1 },
+  targetLabel: { fontSize: 13, fontWeight: '700', color: colors.muted },
+  targetValue: {
+    marginTop: 4, fontSize: 25, fontWeight: '800', color: colors.ink,
+    fontVariant: ['tabular-nums'],
+  },
+  targetIcon: {
+    width: 42, height: 42, borderRadius: 14, backgroundColor: colors.accentSoft,
+    alignItems: 'center', justifyContent: 'center',
+  },
   fabRow: {
     position: 'absolute',
     right: 16,
@@ -232,79 +227,79 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   secondaryFab: {
-    backgroundColor: '#eef4ff',
+    backgroundColor: colors.accentSoft,
     borderRadius: 999,
     paddingVertical: 14,
     paddingHorizontal: 18,
     borderWidth: 1,
-    borderColor: '#dbe7fb',
+    borderColor: colors.inputBorder,
     marginRight: 10,
-    shadowColor: '#000',
+    shadowColor: colors.shadow,
     shadowOpacity: 0.12,
     shadowRadius: 8,
     elevation: 3,
   },
   secondaryFabLabel: {
-    color: '#0b3d91',
+    color: colors.accent,
     fontSize: 14,
     fontWeight: '700',
   },
   quickLogFab: {
-    backgroundColor: '#0b3d91',
+    backgroundColor: colors.accent,
     borderRadius: 999,
     paddingVertical: 14,
     paddingHorizontal: 22,
-    shadowColor: '#000',
+    shadowColor: colors.shadow,
     shadowOpacity: 0.16,
     shadowRadius: 8,
     elevation: 4,
   },
   quickLogFabLabel: {
-    color: '#fff',
+    color: colors.surface,
     fontSize: 14,
     fontWeight: '700',
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.28)',
+    backgroundColor: 'rgba(16, 40, 49, 0.46)',
     justifyContent: 'center',
     padding: 20,
   },
   modalSheet: {
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.surface,
     borderRadius: 24,
     padding: 20,
     borderWidth: 1,
-    borderColor: '#dbe7fb',
+    borderColor: colors.border,
   },
-  modalEyebrow: { fontSize: 11, fontWeight: '700', color: '#7b8794', textTransform: 'uppercase' },
-  modalTitle: { marginTop: 8, fontSize: 22, fontWeight: '800', color: '#102a43' },
+  modalEyebrow: { fontSize: 11, fontWeight: '700', color: colors.subtle, textTransform: 'uppercase' },
+  modalTitle: { marginTop: 8, fontSize: 22, fontWeight: '800', color: colors.ink },
   modalInput: {
     marginTop: 16,
     borderWidth: 1,
-    borderColor: '#c8d6f0',
+    borderColor: colors.inputBorder,
     borderRadius: 16,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     fontSize: 16,
     fontWeight: '700',
-    color: '#102a43',
+    color: colors.ink,
   },
   modalActions: { flexDirection: 'row', justifyContent: 'flex-end', marginTop: 18 },
   modalSecondaryButton: {
-    backgroundColor: '#eef4ff',
+    backgroundColor: colors.accentSoft,
     borderRadius: 999,
     paddingVertical: 12,
     paddingHorizontal: 14,
     marginRight: 10,
   },
-  modalSecondaryButtonText: { color: '#0b3d91', fontWeight: '700' },
+  modalSecondaryButtonText: { color: colors.accent, fontWeight: '700' },
   modalPrimaryButton: {
-    backgroundColor: '#0b3d91',
+    backgroundColor: colors.accent,
     borderRadius: 999,
     paddingVertical: 12,
     paddingHorizontal: 16,
   },
-  modalPrimaryButtonText: { color: '#fff', fontWeight: '700' },
+  modalPrimaryButtonText: { color: colors.surface, fontWeight: '700' },
 });

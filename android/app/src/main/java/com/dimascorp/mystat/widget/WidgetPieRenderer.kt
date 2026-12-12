@@ -3,11 +3,11 @@ package com.dimascorp.mystat.widget
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader
+import com.dimascorp.mystat.R
 import kotlin.math.max
 import kotlin.math.min
 
@@ -30,15 +30,15 @@ object WidgetPieRenderer {
             0f,
             safeSize.toFloat(),
             safeSize.toFloat(),
-            Color.parseColor("#15396A"),
-            Color.parseColor("#0A2748"),
+            context.getColor(R.color.widget_radar_start),
+            context.getColor(R.color.widget_radar_end),
             Shader.TileMode.CLAMP,
           )
       }
     val trackPaint =
       Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.argb(78, 219, 231, 251)
+        color = context.getColor(R.color.widget_chart_track)
       }
     val progressPaint =
       Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -49,32 +49,32 @@ object WidgetPieRenderer {
             pieRect.top,
             pieRect.right,
             pieRect.bottom,
-            Color.parseColor("#6AB1FF"),
-            Color.parseColor("#37DBC2"),
+            context.getColor(R.color.widget_chart_mint),
+            context.getColor(R.color.widget_chart_teal),
             Shader.TileMode.CLAMP,
           )
       }
     val holePaint =
       Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.parseColor("#0D2D53")
+        color = context.getColor(R.color.widget_chart_hole)
       }
     val valuePaint =
       Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.WHITE
+        color = context.getColor(R.color.widget_text_inverse)
         textAlign = Paint.Align.CENTER
         textSize = sp(context, 24f).toFloat()
         typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
       }
     val captionPaint =
       Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#BFD4EA")
+        color = context.getColor(R.color.widget_chart_muted)
         textAlign = Paint.Align.CENTER
         textSize = sp(context, 10f).toFloat()
         typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
       }
 
-    canvas.drawRoundRect(panelRect, 28f * density, 28f * density, panelPaint)
+    canvas.drawRoundRect(panelRect, 22f * density, 22f * density, panelPaint)
     canvas.drawCircle(center, center, radius, trackPaint)
 
     val target = payload?.averageScoreTarget?.takeIf { it > 0.0 } ?: 0.0

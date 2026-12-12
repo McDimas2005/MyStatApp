@@ -5,12 +5,12 @@ import { StatusBar } from 'react-native';
 
 import { StatProvider } from './src/context/StatContext';
 import RootNavigator from './src/navigation';
+import { colors } from './src/theme';
 
 function App() {
   return (
     <StatProvider>
-      {/* Optional: tweak bar style later */}
-      <StatusBar barStyle="dark-content" backgroundColor="#f7f9fd" />
+      <StatusBar barStyle="dark-content" backgroundColor={colors.surface} />
       <RootNavigator />
     </StatProvider>
   );
