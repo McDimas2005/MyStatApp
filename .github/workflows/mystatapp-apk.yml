@@ -3,7 +3,7 @@ name: Build and verify MyStatApp 1.1 with finance widgets
 on:
   push:
     branches: [build/mystatapp-v1.1-apk]
-    paths-ignore: [.github/workflows/mystatapp-apk.yml, .github/workflows/mystatapp-apk-integrity.yml, .github/workflows/mystatapp-apk-install.yml]
+    paths-ignore: [.github/workflows/mystatapp-apk.yml, .github/workflows/mystatapp-apk-integrity.yml, .github/workflows/mystatapp-apk-install.yml, .github/workflows/mystat-finance-widget-verify.yml]
   workflow_dispatch:
 
 permissions:
@@ -151,7 +151,5 @@ jobs:
             adb shell am start -W -n com.dimascorp.mystat/.MainActivity | tee "$RUNNER_TEMP/launch.txt"
             grep 'Status: ok' "$RUNNER_TEMP/launch.txt"
             adb shell dumpsys package com.dimascorp.mystat > "$RUNNER_TEMP/mystat-installed.txt"
-            for provider in FinanceSavingsWidget FinanceBudgetWidget MyStatHomeWidgetProvider; do
-              grep -m 1 -F "$provider" "$RUNNER_TEMP/mystat-installed.txt" || exit 1
-            done
+            for provider in FinanceSavingsWidget FinanceBudgetWidget MyStatHomeWidgetProvider; do grep -m 1 -F "$provider" "$RUNNER_TEMP/mystat-installed.txt" || exit 1; done
             python3 "$RUNNER_TEMP/check-finance-ui.py"
