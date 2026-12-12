@@ -1,4 +1,4 @@
-name: Build and verify MyStatApp 1.1 with MyFinance
+name: Build and verify MyStatApp 1.1 with Finance Management
 
 on:
   push:
@@ -68,14 +68,14 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$apk" | tee "$RUNNER_TEMP/mystat-signing.txt"
           grep -F 'Signer #1 certificate SHA-256 digest: fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c' "$RUNNER_TEMP/mystat-signing.txt"
           "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$apk" | sed -n '/^package:/p; /^native-code:/p' | tee "$RUNNER_TEMP/mystat-badging.txt"
-          grep -F "name='com.dimascorp.mystat' versionCode='3' versionName='1.1'" "$RUNNER_TEMP/mystat-badging.txt"
-          cp "$apk" "$RUNNER_TEMP/MyStatApp-1.1-MyFinance.apk"
-          stat -c 'APK bytes: %s' "$RUNNER_TEMP/MyStatApp-1.1-MyFinance.apk"
-          sha256sum "$RUNNER_TEMP/MyStatApp-1.1-MyFinance.apk"
+          grep -F "name='com.dimascorp.mystat' versionCode='4' versionName='1.1'" "$RUNNER_TEMP/mystat-badging.txt"
+          cp "$apk" "$RUNNER_TEMP/MyStatApp-1.1-FinanceManagement.apk"
+          stat -c 'APK bytes: %s' "$RUNNER_TEMP/MyStatApp-1.1-FinanceManagement.apk"
+          sha256sum "$RUNNER_TEMP/MyStatApp-1.1-FinanceManagement.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: MyStatApp-1.1-MyFinance
-          path: ${{ runner.temp }}/MyStatApp-1.1-MyFinance.apk
+          name: MyStatApp-1.1-FinanceManagement
+          path: ${{ runner.temp }}/MyStatApp-1.1-FinanceManagement.apk
           if-no-files-found: error
           retention-days: 7
 
@@ -86,17 +86,17 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          run-id: 49011617248
-          name: MyStatApp-1.1
+          run-id: 49028127528
+          name: MyStatApp-1.1-MyFinance
           github-token: ${{ github.token }}
           path: previous
       - uses: actions/download-artifact@v4
         with:
-          name: MyStatApp-1.1-MyFinance
+          name: MyStatApp-1.1-FinanceManagement
           path: updated
       - name: Verify the previous APK and enable the emulator
         run: |
-          printf '%s  %s\n' cae0da13854e8a72b419cc3f77f46fc42fe3ffa325387aae27bdf6794c0c53ec previous/MyStatApp-1.1.apk | sha256sum -c -
+          printf '%s  %s\n' 5b6727bd35470f4c7652059b6c761a4e36e87727c9def1357e045e9b3b4c15db previous/MyStatApp-1.1-MyFinance.apk | sha256sum -c -
           test -c /dev/kvm
           sudo chmod a+rw /dev/kvm
           cat > "$RUNNER_TEMP/check-finance-ui.py" <<'PY'
@@ -123,11 +123,17 @@ jobs:
                   time.sleep(1)
               raise SystemExit(f'Android did not show {label!r}.')
 
-          tab = find('MyFinance')
-          x1, y1, x2, y2 = (int(n) for n in re.findall(r'\d+', tab.attrib['bounds']))
-          adb('shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
+          def tap(label):
+              node = find(label)
+              x1, y1, x2, y2 = (int(n) for n in re.findall(r'\d+', node.attrib['bounds']))
+              adb('shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
+
+          tap('MyFinance')
           find('New goal')
-          print('The MyFinance tab opened and displayed the New goal action.')
+          tap('Finance Management')
+          find('Add income')
+          find('Add spending')
+          print('Savings goals and the Finance Management budget opened after the update.')
           PY
       - name: Update from the previous 1.1 APK on Android 15
         uses: reactivecircus/android-emulator-runner@v2
@@ -138,9 +144,9 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: |
-            adb install previous/MyStatApp-1.1.apk
-            adb install -r updated/MyStatApp-1.1-MyFinance.apk
-            adb shell dumpsys package com.dimascorp.mystat | grep 'versionCode=3 '
+            adb install previous/MyStatApp-1.1-MyFinance.apk
+            adb install -r updated/MyStatApp-1.1-FinanceManagement.apk
+            adb shell dumpsys package com.dimascorp.mystat | grep 'versionCode=4 '
             adb shell am start -W -n com.dimascorp.mystat/.MainActivity | tee "$RUNNER_TEMP/launch.txt"
             grep 'Status: ok' "$RUNNER_TEMP/launch.txt"
             python3 "$RUNNER_TEMP/check-finance-ui.py"
