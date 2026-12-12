@@ -39,7 +39,29 @@ jobs:
         run: |
           rm -rf android/build android/app/.cxx android/local.properties
           cd android
-          ./gradlew --no-daemon --console=plain --max-workers=2 -Dorg.gradle.java.home="$JAVA_HOME" :app:assembleRelease > "$RUNNER_TEMP/mystat-gradle.log" 2>&1 || { tail -n 100 "$RUNNER_TEMP/mystat-gradle.log" | cut -c 1-300; exit 1; }
+          cat > "$RUNNER_TEMP/mystat-maven.init.gradle" <<'GRADLE'
+          def centralMirror = { repositories ->
+            repositories.maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2/') }
+          }
+          gradle.beforeSettings { settings ->
+            centralMirror(settings.pluginManagement.repositories)
+            settings.pluginManagement.repositories.gradlePluginPortal()
+          }
+          gradle.beforeProject { project ->
+            centralMirror(project.buildscript.repositories)
+            centralMirror(project.repositories)
+          }
+          GRADLE
+          for attempt in 1 2; do
+            if ./gradlew --no-daemon --console=plain --max-workers=2 -I "$RUNNER_TEMP/mystat-maven.init.gradle" -Dorg.gradle.java.home="$JAVA_HOME" :app:assembleRelease > "$RUNNER_TEMP/mystat-gradle.log" 2>&1; then
+              break
+            fi
+            tail -n 100 "$RUNNER_TEMP/mystat-gradle.log" | cut -c 1-350
+            if [ "$attempt" = 2 ] || ! grep -q '429' "$RUNNER_TEMP/mystat-gradle.log"; then
+              exit 1
+            fi
+            sleep 45
+          done
           apk=app/build/outputs/apk/release/app-release.apk
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$apk"
           "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$apk" | sed -n '/^package:/p; /^native-code:/p'
