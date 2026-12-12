@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { KEYS, saveList } from '../utils/storage';
 import { isBudgetMonth, validateBudgetEntry } from './budgetModel';
@@ -108,4 +108,14 @@ export default function useBudgetPlan() {
   }
 
   return { entries, loadError, retryLoad, saveEntry, toggleSettled, removeEntry };
+}
+
+const BudgetContext = createContext();
+
+export function BudgetPlanProvider({ children }) {
+  return <BudgetContext.Provider value={useBudgetPlan()}>{children}</BudgetContext.Provider>;
+}
+
+export function useSharedBudgetPlan() {
+  return useContext(BudgetContext);
 }

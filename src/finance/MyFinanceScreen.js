@@ -1,3 +1,4 @@
+import MonthlyResults from './MonthlyResults';
 /* global BigInt */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -304,7 +305,8 @@ export default function MyFinanceScreen({ navigation }) {
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={
           <>
-            <SavingsSummary goals={goals} />
+            <MonthlyResults />
+            <View style={styles.savingsSpace}><SavingsSummary goals={goals} /></View>
             <BudgetShortcut onPress={openBudget} />
             <View style={styles.listHeader}>
               <Text accessibilityRole="header" style={styles.listTitle}>Purchase goals</Text>
@@ -387,6 +389,7 @@ const styles = StyleSheet.create({
   heroMetric: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
   metricNumber: { color: colors.surface, fontSize: 16, fontWeight: '800' },
   metricText: { color: colors.onDarkMuted, fontSize: 13, fontWeight: '600' },
+  savingsSpace: { marginTop: 12 },
   budgetShortcut: {
     alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 10,
     marginTop: 12, padding: 12, backgroundColor: colors.surface, borderRadius: 16,

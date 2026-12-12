@@ -26,4 +26,18 @@
     <string name="widget_pie_content_description">MyStat average target pie chart</string>
     <string name="widget_target_progress_content_description">MyStat core percentage progress bars</string>
     <string name="widget_total_progress_content_description">MyStat core total score progress bars</string>
+    <string name="finance_widget_savings_name">MyFinance Savings</string>
+    <string name="finance_widget_budget_name">MyFinance Monthly Budget</string>
+    <string name="finance_widget_savings_desc">Total saved and purchase goals ready to buy.</string>
+    <string name="finance_widget_budget_desc">Projected and actual balances for this month.</string>
+    <string name="finance_widget_savings_title">MyFinance • Savings</string>
+    <string name="finance_widget_budget_title">Monthly budget</string>
+    <string name="finance_widget_month_placeholder">This month</string>
+    <string name="finance_widget_zero">Rp 0</string>
+    <string name="finance_widget_ready">%1$d of %2$d goals ready</string>
+    <string name="finance_widget_projected_label">Projected balance</string>
+    <string name="finance_widget_actual_label">Actual balance</string>
+    <string name="finance_widget_received_label">Received</string>
+    <string name="finance_widget_paid_label">Paid</string>
+    <string name="finance_widget_ready_preview">0 of 0 goals ready</string>
 </resources>

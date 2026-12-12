@@ -10,7 +10,7 @@ import useReducedMotion from './hooks/useReducedMotion';
 import MyFinanceScreen from './finance/MyFinanceScreen';
 import BudgetScreen from './finance/BudgetScreen';
 import FinanceGoalForm from './finance/FinanceGoalForm';
-import { FinanceGoalsProvider } from './finance/useFinanceGoals';
+import FinanceData from './finance/FinanceData';
 
 import HomeScreen from './screens/HomeScreen';
 import HabitsScreen from './screens/HabitsScreen';
@@ -50,8 +50,8 @@ const linking = {
       MyFinanceTab: {
         initialRouteName: 'FinanceMain',
         screens: {
-          FinanceMain: 'finance',
-          FinanceBudget: 'finance/budget',
+          FinanceMain: { path: 'finance', alias: ['app/finance'] },
+          FinanceBudget: { path: 'finance/budget', alias: ['app/finance/budget'] },
         },
       },
       SettingsTab: {
@@ -168,14 +168,12 @@ function SettingsStack() {
 
 function FinanceStack() {
   return (
-    <FinanceGoalsProvider>
-      <FinanceStackNav.Navigator screenOptions={stackOptions}>
-        <FinanceStackNav.Screen name="FinanceMain" component={MyFinanceScreen} options={{ title: 'MyFinance' }} />
-        <FinanceStackNav.Screen name="FinanceBudget" component={BudgetScreen} options={{ title: 'Finance Management' }} />
-        <FinanceStackNav.Screen name="NewFinanceGoal" component={FinanceGoalForm} options={{ title: 'New goal' }} />
-        <FinanceStackNav.Screen name="EditFinanceGoal" component={FinanceGoalForm} options={{ title: 'Edit goal' }} />
-      </FinanceStackNav.Navigator>
-    </FinanceGoalsProvider>
+    <FinanceStackNav.Navigator screenOptions={stackOptions}>
+      <FinanceStackNav.Screen name="FinanceMain" component={MyFinanceScreen} options={{ title: 'MyFinance' }} />
+      <FinanceStackNav.Screen name="FinanceBudget" component={BudgetScreen} options={{ title: 'Finance Management' }} />
+      <FinanceStackNav.Screen name="NewFinanceGoal" component={FinanceGoalForm} options={{ title: 'New goal' }} />
+      <FinanceStackNav.Screen name="EditFinanceGoal" component={FinanceGoalForm} options={{ title: 'Edit goal' }} />
+    </FinanceStackNav.Navigator>
   );
 }
 
@@ -185,30 +183,32 @@ export default function RootNavigator() {
   const reduceMotion = useReducedMotion();
 
   return (
-    <NavigationContainer linking={linking} theme={navigationTheme}>
-      <Tab.Navigator
-        screenOptions={({ route }) => {
-          const { label, icon } = tabs[route.name];
-          return {
-            headerShown: false,
-            tabBarLabel: label,
-            tabBarLabelStyle: styles.tabLabel,
-            tabBarIcon: (props) => renderTabIcon(props, icon),
-            tabBarActiveTintColor: colors.accentDark,
-            tabBarInactiveTintColor: colors.muted,
-            tabBarStyle: styles.tabBar,
-            tabBarIconStyle: styles.tabIconArea,
-            animation: reduceMotion ? 'none' : 'fade',
-            transitionSpec: reduceMotion ? undefined : tabTransition,
-          };
-        }}
-      >
-        <Tab.Screen name="HomeTab" component={HomeStack} />
-        <Tab.Screen name="AnalyticsTab" component={AnalyticsStack} />
-        <Tab.Screen name="MyFinanceTab" component={FinanceStack} />
-        <Tab.Screen name="SettingsTab" component={SettingsStack} />
-      </Tab.Navigator>
-    </NavigationContainer>
+    <FinanceData>
+      <NavigationContainer linking={linking} theme={navigationTheme}>
+        <Tab.Navigator
+          screenOptions={({ route }) => {
+            const { label, icon } = tabs[route.name];
+            return {
+              headerShown: false,
+              tabBarLabel: label,
+              tabBarLabelStyle: styles.tabLabel,
+              tabBarIcon: (props) => renderTabIcon(props, icon),
+              tabBarActiveTintColor: colors.accentDark,
+              tabBarInactiveTintColor: colors.muted,
+              tabBarStyle: styles.tabBar,
+              tabBarIconStyle: styles.tabIconArea,
+              animation: reduceMotion ? 'none' : 'fade',
+              transitionSpec: reduceMotion ? undefined : tabTransition,
+            };
+          }}
+        >
+          <Tab.Screen name="HomeTab" component={HomeStack} />
+          <Tab.Screen name="AnalyticsTab" component={AnalyticsStack} />
+          <Tab.Screen name="MyFinanceTab" component={FinanceStack} />
+          <Tab.Screen name="SettingsTab" component={SettingsStack} />
+        </Tab.Navigator>
+      </NavigationContainer>
+    </FinanceData>
   );
 }
 

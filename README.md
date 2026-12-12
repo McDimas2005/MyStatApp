@@ -14,7 +14,7 @@ The app tracks score accumulation, streaks, target progress, analytics views, lo
 | --- | --- |
 | App name | `MyStatApp` |
 | Package / bundle id | `com.dimascorp.mystat` |
-| Version | npm `0.0.1`, Android `1.1 (code 4)` |
+| Version | npm `0.0.1`, Android `1.1 (code 5)` |
 | Framework | React Native CLI |
 | React Native | `0.82.1` |
 | React | `19.1.1` |
@@ -59,6 +59,8 @@ The app tracks score accumulation, streaks, target progress, analytics views, lo
 Create a purchase goal with a name, price, and Shopee product or share link. Use **Add money** and **Take money** to record what you set aside. **Open in Shopee** opens the product using the installed Android app when it handles the link, with an HTTPS fallback. Goals are saved on the device separately from habit data and habit backups.
 
 **Finance Management** in MyFinance lets you plan monthly income and spending in rupiah. Mark income as received and expenses as paid to compare available cash with your plan. Budget entries are saved on the device separately from savings goals and habit data.
+
+The MyFinance front page shows a monthly planned-versus-actual table. Swipe the table or use the arrows to change months. Android includes **MyFinance Savings** and **MyFinance Monthly Budget** home-screen widgets. They display the current savings and budget summaries and open their respective screens when tapped.
 
 ## Data Model
 
