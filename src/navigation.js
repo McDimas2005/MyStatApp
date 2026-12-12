@@ -1,11 +1,15 @@
 // src/navigation.js
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { AccessibilityInfo, Easing, StyleSheet, View } from 'react-native';
+import { Easing, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { colors } from './theme';
+import useReducedMotion from './hooks/useReducedMotion';
+import MyFinanceScreen from './finance/MyFinanceScreen';
+import FinanceGoalForm from './finance/FinanceGoalForm';
+import { FinanceGoalsProvider } from './finance/useFinanceGoals';
 
 import HomeScreen from './screens/HomeScreen';
 import HabitsScreen from './screens/HabitsScreen';
@@ -24,6 +28,7 @@ import CoreStreakCalendarScreen from './screens/CoreStreakCalendarScreen';
 const HomeStackNav = createNativeStackNavigator();
 const AnalyticsStackNav = createNativeStackNavigator();
 const SettingsStackNav = createNativeStackNavigator();
+const FinanceStackNav = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
 const linking = {
@@ -39,6 +44,11 @@ const linking = {
       AnalyticsTab: {
         screens: {
           AnalyticsMain: 'analytics',
+        },
+      },
+      MyFinanceTab: {
+        screens: {
+          FinanceMain: 'finance',
         },
       },
       SettingsTab: {
@@ -58,6 +68,10 @@ const tabs = {
   AnalyticsTab: {
     label: 'Analytics',
     icon: 'M4 3v16a1 1 0 0 0 1 1h15M8 15v-3m5 3V8m5 7V5',
+  },
+  MyFinanceTab: {
+    label: 'MyFinance',
+    icon: 'M20 9V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-3m1-6h-5a3 3 0 0 0 0 6h5V9Zm-5 3h.01',
   },
   SettingsTab: {
     label: 'Settings',
@@ -149,28 +163,22 @@ function SettingsStack() {
   );
 }
 
+function FinanceStack() {
+  return (
+    <FinanceGoalsProvider>
+      <FinanceStackNav.Navigator screenOptions={stackOptions}>
+        <FinanceStackNav.Screen name="FinanceMain" component={MyFinanceScreen} options={{ title: 'MyFinance' }} />
+        <FinanceStackNav.Screen name="NewFinanceGoal" component={FinanceGoalForm} options={{ title: 'New goal' }} />
+        <FinanceStackNav.Screen name="EditFinanceGoal" component={FinanceGoalForm} options={{ title: 'Edit goal' }} />
+      </FinanceStackNav.Navigator>
+    </FinanceGoalsProvider>
+  );
+}
+
 // --- Tab Navigator ---
 
 export default function RootNavigator() {
-  const [reduceMotion, setReduceMotion] = useState(true);
-
-  useEffect(() => {
-    let active = true;
-    let receivedUpdate = false;
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', (enabled) => {
-      receivedUpdate = true;
-      setReduceMotion(enabled);
-    });
-    AccessibilityInfo.isReduceMotionEnabled()
-      .then((enabled) => {
-        if (active && !receivedUpdate) setReduceMotion(enabled);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-      subscription.remove();
-    };
-  }, []);
+  const reduceMotion = useReducedMotion();
 
   return (
     <NavigationContainer linking={linking} theme={navigationTheme}>
@@ -185,7 +193,7 @@ export default function RootNavigator() {
             tabBarActiveTintColor: colors.accentDark,
             tabBarInactiveTintColor: colors.muted,
             tabBarStyle: styles.tabBar,
-            tabBarItemStyle: styles.tabItem,
+            tabBarIconStyle: styles.tabIconArea,
             animation: reduceMotion ? 'none' : 'fade',
             transitionSpec: reduceMotion ? undefined : tabTransition,
           };
@@ -193,6 +201,7 @@ export default function RootNavigator() {
       >
         <Tab.Screen name="HomeTab" component={HomeStack} />
         <Tab.Screen name="AnalyticsTab" component={AnalyticsStack} />
+        <Tab.Screen name="MyFinanceTab" component={FinanceStack} />
         <Tab.Screen name="SettingsTab" component={SettingsStack} />
       </Tab.Navigator>
     </NavigationContainer>
@@ -205,12 +214,12 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
     elevation: 0,
   },
-  tabItem: { paddingVertical: 2 },
-  tabLabel: { fontSize: 11, fontWeight: '700' },
+  tabIconArea: { height: 24 },
+  tabLabel: { fontSize: 11, lineHeight: 14, fontWeight: '700', flexShrink: 0 },
   tabIcon: {
     width: 50,
-    height: 26,
-    borderRadius: 13,
+    height: 24,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
