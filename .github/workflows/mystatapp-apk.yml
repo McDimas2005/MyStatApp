@@ -1,4 +1,4 @@
-name: Build MyStatApp 1.1 APK
+name: Build and verify MyStatApp 1.1 with MyFinance
 
 on:
   push:
@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
 
 jobs:
@@ -54,7 +55,7 @@ jobs:
           }
           GRADLE
           for attempt in 1 2; do
-            if ./gradlew --no-daemon --console=plain --max-workers=2 -I "$RUNNER_TEMP/mystat-maven.init.gradle" -Dorg.gradle.java.home="$JAVA_HOME" :app:assembleRelease > "$RUNNER_TEMP/mystat-gradle.log" 2>&1; then
+            if ./gradlew --no-daemon --console=plain --max-workers=3 -I "$RUNNER_TEMP/mystat-maven.init.gradle" -Dorg.gradle.java.home="$JAVA_HOME" :app:assembleRelease > "$RUNNER_TEMP/mystat-gradle.log" 2>&1; then
               break
             fi
             tail -n 100 "$RUNNER_TEMP/mystat-gradle.log" | cut -c 1-350
@@ -64,12 +65,82 @@ jobs:
             sleep 45
           done
           apk=app/build/outputs/apk/release/app-release.apk
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$apk"
-          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$apk" | sed -n '/^package:/p; /^native-code:/p'
-          cp "$apk" "$RUNNER_TEMP/MyStatApp-1.1.apk"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$apk" | tee "$RUNNER_TEMP/mystat-signing.txt"
+          grep -F 'Signer #1 certificate SHA-256 digest: fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c' "$RUNNER_TEMP/mystat-signing.txt"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$apk" | sed -n '/^package:/p; /^native-code:/p' | tee "$RUNNER_TEMP/mystat-badging.txt"
+          grep -F "name='com.dimascorp.mystat' versionCode='3' versionName='1.1'" "$RUNNER_TEMP/mystat-badging.txt"
+          cp "$apk" "$RUNNER_TEMP/MyStatApp-1.1-MyFinance.apk"
+          stat -c 'APK bytes: %s' "$RUNNER_TEMP/MyStatApp-1.1-MyFinance.apk"
+          sha256sum "$RUNNER_TEMP/MyStatApp-1.1-MyFinance.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: MyStatApp-1.1
-          path: ${{ runner.temp }}/MyStatApp-1.1.apk
+          name: MyStatApp-1.1-MyFinance
+          path: ${{ runner.temp }}/MyStatApp-1.1-MyFinance.apk
           if-no-files-found: error
           retention-days: 7
+
+  android-upgrade:
+    needs: android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 49011617248
+          name: MyStatApp-1.1
+          github-token: ${{ github.token }}
+          path: previous
+      - uses: actions/download-artifact@v4
+        with:
+          name: MyStatApp-1.1-MyFinance
+          path: updated
+      - name: Verify the previous APK and enable the emulator
+        run: |
+          printf '%s  %s\n' cae0da13854e8a72b419cc3f77f46fc42fe3ffa325387aae27bdf6794c0c53ec previous/MyStatApp-1.1.apk | sha256sum -c -
+          test -c /dev/kvm
+          sudo chmod a+rw /dev/kvm
+          cat > "$RUNNER_TEMP/check-finance-ui.py" <<'PY'
+          import re
+          import subprocess
+          import time
+          import xml.etree.ElementTree as ET
+
+          def adb(*args):
+              return subprocess.check_output(['adb', *args], text=True)
+
+          def find(label):
+              for _ in range(10):
+                  try:
+                      adb('shell', 'uiautomator', 'dump', '/sdcard/mystat-window.xml')
+                      xml = adb('exec-out', 'cat', '/sdcard/mystat-window.xml')
+                      for node in ET.fromstring(xml).iter('node'):
+                          text = node.get('text', '')
+                          description = node.get('content-desc', '')
+                          if text == label or description == label or description.startswith(label + ','):
+                              return node
+                  except (subprocess.CalledProcessError, ET.ParseError):
+                      pass
+                  time.sleep(1)
+              raise SystemExit(f'Android did not show {label!r}.')
+
+          tab = find('MyFinance')
+          x1, y1, x2, y2 = (int(n) for n in re.findall(r'\d+', tab.attrib['bounds']))
+          adb('shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
+          find('New goal')
+          print('The MyFinance tab opened and displayed the New goal action.')
+          PY
+      - name: Update from the previous 1.1 APK on Android 15
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: |
+            adb install previous/MyStatApp-1.1.apk
+            adb install -r updated/MyStatApp-1.1-MyFinance.apk
+            adb shell dumpsys package com.dimascorp.mystat | grep 'versionCode=3 '
+            adb shell am start -W -n com.dimascorp.mystat/.MainActivity | tee "$RUNNER_TEMP/launch.txt"
+            grep 'Status: ok' "$RUNNER_TEMP/launch.txt"
+            python3 "$RUNNER_TEMP/check-finance-ui.py"
