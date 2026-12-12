@@ -8,6 +8,7 @@ export const KEYS = {
   events: '@MyStatApp_events',
   settings: '@MyStatApp_settings',
   sampleBackup: '@MyStatApp_sample_backup',
+  financeGoals: '@MyStatApp_finance_goals',
 };
 
 export async function loadValue(key, fallback = null) {

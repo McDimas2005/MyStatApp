@@ -14,7 +14,7 @@ The app tracks score accumulation, streaks, target progress, analytics views, lo
 | --- | --- |
 | App name | `MyStatApp` |
 | Package / bundle id | `com.dimascorp.mystat` |
-| Version | npm `0.0.1`, Android `1.0 (code 1)` |
+| Version | npm `0.0.1`, Android `1.1 (code 3)` |
 | Framework | React Native CLI |
 | React Native | `0.82.1` |
 | React | `19.1.1` |
@@ -47,11 +47,16 @@ The app tracks score accumulation, streaks, target progress, analytics views, lo
   - total score bars
   - balance breakdown
   - per-core streak summaries
+- MyFinance purchase goals with a price in rupiah, a Shopee link, and manual savings progress
 - Compact number formatting toggle (`10K`, `1.2M`, etc.)
 - Export/import progress backup as MyStat JSON
 - Generated 21-day analytics sample mode with restore path back to real data
 - Deep link support for `mystat://`
 - Android home screen widgets with multiple layouts
+
+### MyFinance
+
+Create a purchase goal with a name, price, and Shopee product or share link. Use **Add money** and **Take money** to record what you set aside. **Open in Shopee** opens the product using the installed Android app when it handles the link, with an HTTPS fallback. Goals are saved on the device separately from habit data and habit backups.
 
 ## Data Model
 

@@ -165,7 +165,7 @@ export default function SettingsScreen() {
       <View style={styles.card}>
         <Text style={styles.title}>Data Reset</Text>
         <Text style={styles.description}>
-          Reset only progress or wipe everything from this device.
+          Reset habit progress or clear all habit tracking data from this device.
         </Text>
         <SettingsAction
           title="Reset Progress Only"
@@ -184,7 +184,7 @@ export default function SettingsScreen() {
           tone="danger"
           onPress={() => {
             resetAll();
-            Alert.alert('Reset', 'All statistics cleared');
+            Alert.alert('Reset', 'All habit tracking data cleared');
           }}
         />
       </View>
