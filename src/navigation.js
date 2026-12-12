@@ -8,6 +8,7 @@ import Svg, { Path } from 'react-native-svg';
 import { colors } from './theme';
 import useReducedMotion from './hooks/useReducedMotion';
 import MyFinanceScreen from './finance/MyFinanceScreen';
+import BudgetScreen from './finance/BudgetScreen';
 import FinanceGoalForm from './finance/FinanceGoalForm';
 import { FinanceGoalsProvider } from './finance/useFinanceGoals';
 
@@ -47,8 +48,10 @@ const linking = {
         },
       },
       MyFinanceTab: {
+        initialRouteName: 'FinanceMain',
         screens: {
           FinanceMain: 'finance',
+          FinanceBudget: 'finance/budget',
         },
       },
       SettingsTab: {
@@ -168,6 +171,7 @@ function FinanceStack() {
     <FinanceGoalsProvider>
       <FinanceStackNav.Navigator screenOptions={stackOptions}>
         <FinanceStackNav.Screen name="FinanceMain" component={MyFinanceScreen} options={{ title: 'MyFinance' }} />
+        <FinanceStackNav.Screen name="FinanceBudget" component={BudgetScreen} options={{ title: 'Finance Management' }} />
         <FinanceStackNav.Screen name="NewFinanceGoal" component={FinanceGoalForm} options={{ title: 'New goal' }} />
         <FinanceStackNav.Screen name="EditFinanceGoal" component={FinanceGoalForm} options={{ title: 'Edit goal' }} />
       </FinanceStackNav.Navigator>

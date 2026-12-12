@@ -6,6 +6,8 @@ import { colors } from '../theme';
 const paths = {
   bank: 'M4 10a7 7 0 0 1 6-4h3l3.5-2v4a6 6 0 0 1 2.5 4H21v4h-2.5a6 6 0 0 1-2 2l-.5 3h-2l-.5-2H9l-.5 2h-2L6 18a6 6 0 0 1-2-4V10Zm0 3H2a1.5 1.5 0 0 1 0-3m8-1h3m3 3h.01',
   bag: 'M5 8h14l1 13H4L5 8Zm4 0V6a3 3 0 0 1 6 0v2',
+  budget: 'M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm3 5h6m-6 5h2m-2 4h6',
+  next: 'm9 6 6 6-6 6',
   plus: 'M12 5v14M5 12h14',
   minus: 'M5 12h14',
   edit: 'M13.5 6.5l4 4M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4L4.5 15.5 4 20z',
