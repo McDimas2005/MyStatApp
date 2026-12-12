@@ -25,7 +25,16 @@ jobs:
           java-version: '17'
       - run: npm ci
       - name: Install pinned Android tools
-        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'ndk;27.1.12297006' 'cmake;3.22.1'
+        run: |
+          sdk_root="$RUNNER_TEMP/mystat-android-sdk"
+          mkdir -p "$sdk_root/cmdline-tools"
+          curl --fail --location --retry 3 https://dl.google.com/android/repository/commandlinetools-linux-13114758_latest.zip -o "$RUNNER_TEMP/android-tools.zip"
+          unzip -q "$RUNNER_TEMP/android-tools.zip" -d "$sdk_root/cmdline-tools"
+          sdkmanager="$sdk_root/cmdline-tools/cmdline-tools/bin/sdkmanager"
+          "$sdkmanager" --sdk_root="$sdk_root" --licenses < <(yes) > /dev/null
+          "$sdkmanager" --sdk_root="$sdk_root" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;27.1.12297006' 'cmake;3.22.1'
+          echo "ANDROID_HOME=$sdk_root" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$sdk_root" >> "$GITHUB_ENV"
       - name: Build and verify the signed universal APK
         run: |
           rm -rf android/build android/app/.cxx android/local.properties
