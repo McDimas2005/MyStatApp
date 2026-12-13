@@ -122,6 +122,13 @@ jobs:
               print(adb('logcat', '-d', '-s', 'PackageInstaller:V', 'PackageManager:W', 'PackageInstallerSession:W')[-6000:])
               raise
           PY
+      - name: Publish the verified APK as a direct file
+        uses: actions/upload-artifact@v7
+        with:
+          path: updated/MyStatApp-1.1-Logo.apk
+          archive: false
+          if-no-files-found: error
+          retention-days: 7
       - name: Open the downloaded APK in Android Package Installer
         uses: reactivecircus/android-emulator-runner@v2
         with:
