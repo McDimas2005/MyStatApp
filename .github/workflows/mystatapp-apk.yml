@@ -1,4 +1,4 @@
-name: Build and verify MyStatApp 1.1 finance planning update
+name: Build and verify MyStatApp 1.1 launcher artwork
 
 on:
   push:
@@ -67,15 +67,39 @@ jobs:
           apk=app/build/outputs/apk/release/app-release.apk
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$apk" | tee "$RUNNER_TEMP/mystat-signing.txt"
           grep -F 'Signer #1 certificate SHA-256 digest: fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c' "$RUNNER_TEMP/mystat-signing.txt"
-          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$apk" | sed -n '/^package:/p; /^native-code:/p' | tee "$RUNNER_TEMP/mystat-badging.txt"
-          grep -F "name='com.dimascorp.mystat' versionCode='6' versionName='1.1'" "$RUNNER_TEMP/mystat-badging.txt"
-          cp "$apk" "$RUNNER_TEMP/MyStatApp-1.1-FinancePlanning.apk"
-          stat -c 'APK bytes: %s' "$RUNNER_TEMP/MyStatApp-1.1-FinancePlanning.apk"
-          sha256sum "$RUNNER_TEMP/MyStatApp-1.1-FinancePlanning.apk"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$apk" | sed -n '/^package:/p; /^native-code:/p; /^application-icon-640:/p' | tee "$RUNNER_TEMP/mystat-badging.txt"
+          grep -F "name='com.dimascorp.mystat' versionCode='8' versionName='1.1'" "$RUNNER_TEMP/mystat-badging.txt"
+          grep -F "'arm64-v8a'" "$RUNNER_TEMP/mystat-badging.txt"
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 4 "$apk"
+          icon=$(awk -F"'" '/^application-icon-640:/ { print $2 }' "$RUNNER_TEMP/mystat-badging.txt")
+          test -n "$icon"
+          unzip -p "$apk" "$icon" > "$RUNNER_TEMP/mystat-apk-icon.png"
+          cat > "$RUNNER_TEMP/CheckLauncherIcon.java" <<'JAVA'
+          import java.io.File;
+          import javax.imageio.ImageIO;
+
+          class CheckLauncherIcon {
+              public static void main(String[] args) throws Exception {
+                  var actual = ImageIO.read(new File(args[0]));
+                  var expected = ImageIO.read(new File(args[1]));
+                  int width = expected.getWidth(), height = expected.getHeight();
+                  if (actual.getWidth() != width || actual.getHeight() != height ||
+                          !java.util.Arrays.equals(actual.getRGB(0, 0, width, height, null, 0, width),
+                                  expected.getRGB(0, 0, width, height, null, 0, width))) {
+                      throw new IllegalStateException("The installed launcher resource differs from the source artwork.");
+                  }
+                  System.out.println("The signed APK contains the supplied launcher artwork.");
+              }
+          }
+          JAVA
+          java "$RUNNER_TEMP/CheckLauncherIcon.java" "$RUNNER_TEMP/mystat-apk-icon.png" app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          cp "$apk" "$RUNNER_TEMP/MyStatApp-1.1-Logo.apk"
+          stat -c 'APK bytes: %s' "$RUNNER_TEMP/MyStatApp-1.1-Logo.apk"
+          sha256sum "$RUNNER_TEMP/MyStatApp-1.1-Logo.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: MyStatApp-1.1-FinancePlanning
-          path: ${{ runner.temp }}/MyStatApp-1.1-FinancePlanning.apk
+          name: MyStatApp-1.1-Logo
+          path: ${{ runner.temp }}/MyStatApp-1.1-Logo.apk
           if-no-files-found: error
           retention-days: 7
 
@@ -86,17 +110,17 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          run-id: 49033042095
-          name: MyStatApp-1.1-FinanceWidgets
+          run-id: 49089546792
+          name: MyStatApp-1.1-FinancePlanning
           github-token: ${{ github.token }}
           path: previous
       - uses: actions/download-artifact@v4
         with:
-          name: MyStatApp-1.1-FinancePlanning
+          name: MyStatApp-1.1-Logo
           path: updated
       - name: Verify the previous APK and enable the emulator
         run: |
-          printf '%s  %s\n' c8aaee0a1056ab35f4fe435621f70112bfd116b41edcf685fdc56b079129c786 previous/MyStatApp-1.1-FinanceWidgets.apk | sha256sum -c -
+          printf '%s  %s\n' 44314fa20ee7e9372eeaa9b2caeeafe85679cc4067e72278bdf39ad63a1027ad previous/MyStatApp-1.1-FinancePlanning.apk | sha256sum -c -
           test -c /dev/kvm
           sudo chmod a+rw /dev/kvm
           cat > "$RUNNER_TEMP/check-finance-ui.py" <<'PY'
@@ -163,9 +187,10 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: |
-            adb install previous/MyStatApp-1.1-FinanceWidgets.apk
-            adb install -r updated/MyStatApp-1.1-FinancePlanning.apk
+            adb install previous/MyStatApp-1.1-FinancePlanning.apk
             adb shell dumpsys package com.dimascorp.mystat | grep 'versionCode=6 '
+            adb install -r updated/MyStatApp-1.1-Logo.apk
+            adb shell dumpsys package com.dimascorp.mystat | grep 'versionCode=8 '
             adb shell am start -W -n com.dimascorp.mystat/.MainActivity | tee "$RUNNER_TEMP/launch.txt"
             grep 'Status: ok' "$RUNNER_TEMP/launch.txt"
             adb shell dumpsys package com.dimascorp.mystat > "$RUNNER_TEMP/mystat-installed.txt"
