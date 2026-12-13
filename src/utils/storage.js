@@ -10,6 +10,7 @@ export const KEYS = {
   sampleBackup: '@MyStatApp_sample_backup',
   financeGoals: '@MyStatApp_finance_goals',
   budgetEntries: '@MyStatApp_budget_entries',
+  budgetCategories: '@MyStatApp_budget_categories',
 };
 
 export async function loadValue(key, fallback = null) {

@@ -14,6 +14,7 @@ const paths = {
   external: 'M13 5h6v6m0-6-9 9m7-1v6H5V7h6',
   close: 'm6 6 12 12M18 6 6 18',
   check: 'm5 12 4 4 10-10',
+  tag: 'M3 5v6l9 9 8-8-9-9H5a2 2 0 0 0-2 2Zm5 3h.01',
 };
 
 const tones = {

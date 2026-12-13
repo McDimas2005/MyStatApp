@@ -58,9 +58,9 @@ The app tracks score accumulation, streaks, target progress, analytics views, lo
 
 Create a purchase goal with a name, price, and Shopee product or share link. Use **Add money** and **Take money** to record what you set aside. **Open in Shopee** opens the product using the installed Android app when it handles the link, with an HTTPS fallback. Goals are saved on the device separately from habit data and habit backups.
 
-**Finance Management** in MyFinance lets you plan monthly income and spending in rupiah. Mark income as received and expenses as paid to compare available cash with your plan. Budget entries are saved on the device separately from savings goals and habit data.
+**Finance Management** in MyFinance lets you plan monthly income and spending in rupiah. Mark income as received and expenses as paid to compare available cash with your plan. The actual ending balance carries into the next month, including any deficit. Only money marked received or paid affects carryover. Use Categories to add, rename, or delete income and spending categories. Your budget, savings goals, and habit data are saved separately on the device.
 
-The MyFinance front page shows a monthly planned-versus-actual table. Swipe the table or use the arrows to change months. Android includes **MyFinance Savings** and **MyFinance Monthly Budget** home-screen widgets. They display the current savings and budget summaries and open their respective screens when tapped.
+Analytics includes a six-month cash-flow chart, a monthly planned-versus-actual breakdown by category, and a savings-goal summary. The MyFinance front page shows a monthly planned-versus-actual table. Swipe the table or use the arrows to change months. Android includes **MyFinance Savings** and **MyFinance Monthly Budget** home-screen widgets. They display the current savings and budget summaries and open their respective screens when tapped.
 
 ## Data Model
 

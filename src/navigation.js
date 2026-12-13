@@ -9,6 +9,7 @@ import { colors } from './theme';
 import useReducedMotion from './hooks/useReducedMotion';
 import MyFinanceScreen from './finance/MyFinanceScreen';
 import BudgetScreen from './finance/BudgetScreen';
+import BudgetCategoriesScreen from './finance/BudgetCategoriesScreen';
 import FinanceGoalForm from './finance/FinanceGoalForm';
 import FinanceData from './finance/FinanceData';
 
@@ -52,6 +53,7 @@ const linking = {
         screens: {
           FinanceMain: { path: 'finance', alias: ['app/finance'] },
           FinanceBudget: { path: 'finance/budget', alias: ['app/finance/budget'] },
+          FinanceCategories: 'finance/budget/categories',
         },
       },
       SettingsTab: {
@@ -171,6 +173,7 @@ function FinanceStack() {
     <FinanceStackNav.Navigator screenOptions={stackOptions}>
       <FinanceStackNav.Screen name="FinanceMain" component={MyFinanceScreen} options={{ title: 'MyFinance' }} />
       <FinanceStackNav.Screen name="FinanceBudget" component={BudgetScreen} options={{ title: 'Finance Management' }} />
+      <FinanceStackNav.Screen name="FinanceCategories" component={BudgetCategoriesScreen} options={{ title: 'Budget categories' }} />
       <FinanceStackNav.Screen name="NewFinanceGoal" component={FinanceGoalForm} options={{ title: 'New goal' }} />
       <FinanceStackNav.Screen name="EditFinanceGoal" component={FinanceGoalForm} options={{ title: 'Edit goal' }} />
     </FinanceStackNav.Navigator>

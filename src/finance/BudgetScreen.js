@@ -6,7 +6,8 @@ import {
 import { colors } from '../theme';
 import useReducedMotion from '../hooks/useReducedMotion';
 import { FinanceButton, FinanceError, FinanceField, FinanceGlyph } from './FinanceControls';
-import { currentBudgetMonth, formatBudgetMonth, shiftBudgetMonth, summarizeBudget } from './budgetModel';
+import { currentBudgetMonth, formatBudgetMonth, shiftBudgetMonth, summarizeBudgetMonths } from './budgetModel';
+import { findBudgetCategory } from './budgetCategories';
 import { formatRupiah } from './goalModel';
 import { useSharedBudgetPlan } from './useBudgetPlan';
 
@@ -46,7 +47,10 @@ function BudgetSummary({ totals }) {
         </View>
       </View>
       <View style={styles.actualCard}>
-        <Total label="Actual balance" amount={totals.actualBalance} emphasis />
+        <View style={styles.actualTop}>
+          <Total label="Actual balance" amount={totals.actualBalance} emphasis />
+          <Total label="Carried over" amount={totals.openingBalance} />
+        </View>
         <View style={styles.actualSplit}>
           <Total label="Received" amount={totals.received} />
           <Total label="Paid" amount={totals.spent} />
@@ -56,10 +60,13 @@ function BudgetSummary({ totals }) {
   );
 }
 
-function MonthControl({ month, onChange }) {
+function MonthControl({ month, onChange, onCategories }) {
   return (
     <View style={styles.monthControl}>
-      <Text accessibilityRole="header" style={styles.heading}>Monthly budget</Text>
+      <View style={styles.headingRow}>
+        <Text accessibilityRole="header" style={styles.heading}>Monthly budget</Text>
+        <FinanceButton title="Categories" icon="tag" tone="secondary" onPress={onCategories} />
+      </View>
       <View style={styles.monthPill}>
         <Pressable
           accessibilityRole="button"
@@ -83,7 +90,7 @@ function MonthControl({ month, onChange }) {
   );
 }
 
-function BudgetGroup({ kind, entries, busy, onEdit, onToggle }) {
+function BudgetGroup({ kind, entries, categories, busy, onEdit, onToggle }) {
   const isIncome = kind === 'income';
   return (
     <View style={styles.group}>
@@ -95,6 +102,7 @@ function BudgetGroup({ kind, entries, busy, onEdit, onToggle }) {
           </Text>
         </View>
       ) : entries.map((entry) => {
+        const category = categories ? findBudgetCategory(categories, entry)?.name ?? 'Uncategorized' : null;
         const status = isIncome ? (entry.settled ? 'Received' : 'Expected') : (entry.settled ? 'Paid' : 'Unpaid');
         const target = isIncome ? (entry.settled ? 'expected' : 'received') : (entry.settled ? 'unpaid' : 'paid');
         return (
@@ -112,7 +120,7 @@ function BudgetGroup({ kind, entries, busy, onEdit, onToggle }) {
               </View>
               <View style={styles.entryCopy}>
                 <Text style={styles.entryName}>{entry.name}</Text>
-                <Text style={[styles.entryStatus, entry.settled && styles.settled]}>{status}</Text>
+                <Text style={[styles.entryStatus, entry.settled && styles.settled]}>{category ? category + ' · ' + status : status}</Text>
               </View>
             </Pressable>
             <Text style={styles.entryAmount}>{formatRupiah(entry.amount)}</Text>
@@ -132,10 +140,38 @@ function BudgetGroup({ kind, entries, busy, onEdit, onToggle }) {
   );
 }
 
-function EntryEditor({ draft, monthLabel, reduceMotion, onClose, onSave, onDelete }) {
+function CategoryOptions({ kind, categories, selected, onSelect, disabled }) {
+  const options = [{ id: null, name: 'Uncategorized' }, ...categories.filter((category) => category.kind === kind)];
+  return (
+    <View style={styles.categoryField}>
+      <Text style={styles.categoryLabel}>Category</Text>
+      <View style={styles.categories}>
+        {options.map(({ id, name }) => (
+          <Pressable
+            key={id ?? 'uncategorized'}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: selected === id, disabled }}
+            disabled={disabled}
+            onPress={() => onSelect(id)}
+            style={({ pressed }) => [styles.category, selected === id && styles.selectedCategory, pressed && styles.pressed]}
+          >
+            {selected === id ? <FinanceGlyph name="check" size={14} /> : null}
+            <Text style={styles.categoryName}>{name}</Text>
+          </Pressable>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function EntryEditor({ draft, categories, monthLabel, reduceMotion, onClose, onSave, onDelete }) {
   const entry = draft.entry;
   const [name, setName] = useState(entry?.name ?? '');
   const [amount, setAmount] = useState(entry ? String(entry.amount) : '');
+  const [categoryId, setCategoryId] = useState(entry?.categoryId ?? null);
+  const selectedCategoryId = categories && !findBudgetCategory(categories, {
+    kind: draft.kind, categoryId,
+  }) ? null : categoryId;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const pending = useRef(false);
@@ -185,11 +221,16 @@ function EntryEditor({ draft, monthLabel, reduceMotion, onClose, onSave, onDelet
             </View>
             <FinanceField label="Name" placeholder={type === 'income' ? 'e.g. Salary' : 'e.g. Groceries'} value={name} autoFocus onChangeText={setName} maxLength={100} editable={!busy} />
             <FinanceField label="Amount" prefix="Rp" placeholder="0" value={amount} onChangeText={setAmount} inputMode="numeric" maxLength={28} editable={!busy} />
+            {categories ? (
+              <CategoryOptions kind={draft.kind} categories={categories} selected={selectedCategoryId} onSelect={setCategoryId} disabled={busy} />
+            ) : null}
             <FinanceError message={error} />
             <FinanceButton
               title={busy ? 'Saving…' : 'Save entry'}
               disabled={busy}
-              onPress={() => finish(() => onSave(entry?.id ?? null, { month: draft.month, kind: draft.kind, name, amount, settled: entry?.settled ?? false }))}
+              onPress={() => finish(() => onSave(entry?.id ?? null, {
+                month: draft.month, kind: draft.kind, name, amount, categoryId: selectedCategoryId, settled: entry?.settled ?? false,
+              }))}
             />
             {entry ? <FinanceButton title="Delete entry" tone="danger" disabled={busy} onPress={confirmDelete} /> : null}
           </ScrollView>
@@ -199,8 +240,8 @@ function EntryEditor({ draft, monthLabel, reduceMotion, onClose, onSave, onDelet
   );
 }
 
-export default function BudgetScreen() {
-  const { entries, loadError, retryLoad, saveEntry, toggleSettled, removeEntry } = useSharedBudgetPlan();
+export default function BudgetScreen({ navigation }) {
+  const { entries, categories, loadError, retryLoad, saveEntry, toggleSettled, removeEntry } = useSharedBudgetPlan();
   const [month, setMonth] = useState(currentBudgetMonth);
   const [draft, setDraft] = useState(null);
   const [error, setError] = useState('');
@@ -245,8 +286,8 @@ export default function BudgetScreen() {
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
-        <MonthControl month={month} onChange={moveMonth} />
-        <BudgetSummary totals={summarizeBudget(selected)} />
+        <MonthControl month={month} onChange={moveMonth} onCategories={() => navigation.navigate('FinanceCategories')} />
+        <BudgetSummary totals={summarizeBudgetMonths(entries, [month]).get(month)} />
         <View style={styles.actions}>
           <FinanceButton title="Add income" icon="plus" style={styles.action} disabled={busy} onPress={() => setDraft({ month, kind: 'income' })} />
           <FinanceButton title="Add spending" icon="plus" tone="secondary" style={styles.action} disabled={busy} onPress={() => setDraft({ month, kind: 'expense' })} />
@@ -258,13 +299,14 @@ export default function BudgetScreen() {
             kind={kind}
             entries={selected.filter((entry) => entry.kind === kind)}
             busy={busy}
+            categories={categories}
             onEdit={(entry) => setDraft({ month, kind, entry })}
             onToggle={mark}
           />
         ))}
       </ScrollView>
       {draft ? (
-        <EntryEditor draft={draft} monthLabel={formatBudgetMonth(draft.month)} reduceMotion={reduceMotion}
+        <EntryEditor draft={draft} categories={categories} monthLabel={formatBudgetMonth(draft.month)} reduceMotion={reduceMotion}
           onClose={() => setDraft(null)} onSave={saveEntry} onDelete={removeEntry} />
       ) : null}
     </View>
@@ -276,6 +318,7 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 16, gap: 10, backgroundColor: colors.canvas },
   content: { padding: 16, gap: 12, paddingBottom: 28 },
   monthControl: { gap: 8 },
+  headingRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   heading: { color: colors.ink, fontWeight: '800', fontSize: 22 },
   monthPill: { flexDirection: 'row', alignItems: 'center', borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   monthLabel: { flex: 1, textAlign: 'center', color: colors.ink, fontWeight: '700', fontSize: 15 },
@@ -288,6 +331,7 @@ const styles = StyleSheet.create({
   heroIcon: { backgroundColor: 'rgba(179,238,225,0.14)', width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   heroSplit: { flexDirection: 'row', gap: 10, borderTopWidth: 1, borderTopColor: 'rgba(179,238,225,0.23)', paddingTop: 11 },
   actualCard: { padding: 14, borderRadius: 18, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, gap: 10 },
+  actualTop: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
   actualSplit: { flexDirection: 'row', gap: 10, borderTopWidth: 1, borderTopColor: colors.divider, paddingTop: 9 },
   total: { flex: 1, gap: 3 },
   totalLabel: { color: colors.muted, fontWeight: '700', fontSize: 12 },
@@ -315,6 +359,12 @@ const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(14,35,41,0.46)', alignItems: 'center', justifyContent: 'center', padding: 17 },
   dialog: { width: '100%', maxWidth: 420, maxHeight: '100%', backgroundColor: colors.surface, borderRadius: 20 },
   dialogContent: { padding: 16, gap: 13 },
+  categoryField: { gap: 7 },
+  categoryLabel: { color: colors.ink, fontWeight: '700', fontSize: 14 },
+  categories: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  category: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 44, paddingHorizontal: 11, borderWidth: 1, borderColor: colors.border, borderRadius: 12, backgroundColor: colors.raised, maxWidth: '100%' },
+  selectedCategory: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
+  categoryName: { color: colors.ink, fontWeight: '600', fontSize: 13, flexShrink: 1 },
   dialogHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   dialogCopy: { flex: 1, gap: 4 },
   dialogTitle: { fontSize: 19, fontWeight: '800', color: colors.ink },

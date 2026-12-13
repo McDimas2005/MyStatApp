@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { KEYS, saveList } from '../utils/storage';
 import { isBudgetMonth, validateBudgetEntry } from './budgetModel';
+import useBudgetCategories from './useBudgetCategories';
 
 let pendingWrite = Promise.resolve();
 
@@ -113,7 +114,9 @@ export default function useBudgetPlan() {
 const BudgetContext = createContext();
 
 export function BudgetPlanProvider({ children }) {
-  return <BudgetContext.Provider value={useBudgetPlan()}>{children}</BudgetContext.Provider>;
+  const budget = useBudgetPlan();
+  const categoryActions = useBudgetCategories();
+  return <BudgetContext.Provider value={{ ...budget, ...categoryActions }}>{children}</BudgetContext.Provider>;
 }
 
 export function useSharedBudgetPlan() {
