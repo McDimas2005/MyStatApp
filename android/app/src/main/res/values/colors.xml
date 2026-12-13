@@ -1,5 +1,4 @@
 <resources>
-    <color name="mystat_launcher_background">#123844</color>
     <color name="widget_surface_start">#FAFDFC</color>
     <color name="widget_surface_end">#DEEEEB</color>
     <color name="widget_surface_stroke">#B8D4D0</color>
