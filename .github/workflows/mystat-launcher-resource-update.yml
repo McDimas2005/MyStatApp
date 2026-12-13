@@ -23,11 +23,18 @@ jobs:
           name: MyStatApp-1.1-FinancePlanning
           github-token: ${{ github.token }}
           path: previous
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
       - name: Replace and verify launcher images in the previous APK
         run: |
           stage='Select installed Android build tools'
           trap 'echo "::error title=Launcher packaging::$stage failed at line $LINENO"' ERR
-          tools="$(dirname "$(find -L "$ANDROID_HOME/build-tools" -maxdepth 2 -type f -name aapt2 | sort -V | tail -n 1)")"
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          if [ ! -x "$tools/apksigner" ]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0'
+          fi
           test -x "$tools/aapt2"
           test -x "$tools/zipalign"
           test -x "$tools/apksigner"
@@ -35,7 +42,14 @@ jobs:
           updated="$RUNNER_TEMP/MyStatApp-1.1-LauncherIcon.apk"
           signer='Signer #1 certificate SHA-256 digest: fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c'
           stage='Verify original signing certificate'
-          "$tools/apksigner" verify --print-certs "$prior" | grep -F "$signer"
+          if ! "$tools/apksigner" verify --print-certs "$prior" > "$RUNNER_TEMP/prior-signature.txt" 2>&1; then
+            while IFS= read -r message; do echo "::error title=Original APK signature::$message"; done < "$RUNNER_TEMP/prior-signature.txt"
+            exit 1
+          fi
+          if ! grep -F "$signer" "$RUNNER_TEMP/prior-signature.txt"; then
+            while IFS= read -r message; do echo "::error title=Original APK signature::$message"; done < "$RUNNER_TEMP/prior-signature.txt"
+            exit 1
+          fi
           stage='Verify original APK version'
           "$tools/aapt2" dump badging "$prior" | grep -F "name='com.dimascorp.mystat' versionCode='6' versionName='1.1'"
           stage='Read original APK resources'
