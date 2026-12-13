@@ -79,12 +79,14 @@ abstract class FinanceWidget(
       val now = Date()
       val key = SimpleDateFormat("yyyy-MM", Locale.US).format(now)
       val month = SimpleDateFormat("MMM yyyy", Locale.ENGLISH).format(now)
-      val budget = data.optJSONObject(key) ?: JSONObject()
+      val budget = data.optJSONObject(key)
+      val previousMonth = if (budget == null) data.keys().asSequence().filter { it < key }.maxOrNull() else null
+      val carried = previousMonth?.let { data.optJSONObject(it)?.optString("actual", zero) } ?: zero
       view.setTextViewText(R.id.finance_widget_month, month)
-      view.setTextViewText(R.id.finance_widget_projected, budget.optString("projected", zero))
-      view.setTextViewText(R.id.finance_widget_actual, budget.optString("actual", zero))
-      view.setTextViewText(R.id.finance_widget_received, budget.optString("received", zero))
-      view.setTextViewText(R.id.finance_widget_paid, budget.optString("paid", zero))
+      view.setTextViewText(R.id.finance_widget_projected, budget?.optString("projected", zero) ?: carried)
+      view.setTextViewText(R.id.finance_widget_actual, budget?.optString("actual", zero) ?: carried)
+      view.setTextViewText(R.id.finance_widget_received, budget?.optString("received", zero) ?: zero)
+      view.setTextViewText(R.id.finance_widget_paid, budget?.optString("paid", zero) ?: zero)
     }
     manager.updateAppWidget(ids, view)
   }

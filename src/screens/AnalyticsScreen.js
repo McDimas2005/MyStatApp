@@ -5,6 +5,7 @@ import CoreBalanceChart from '../components/CoreBalanceChart';
 import CoreBarChart from '../components/CoreBarChart';
 import CoreRadarChart from '../components/CoreRadarChart';
 import ScoreSummary from '../components/ScoreSummary';
+import FinanceAnalytics from '../finance/FinanceAnalytics';
 import { useStats } from '../context/StatContext';
 import { getCoreStreakSummary } from '../utils/coreStreaks';
 import { formatNumber } from '../utils/numberFormat';
@@ -185,6 +186,7 @@ export default function AnalyticsScreen({ navigation }) {
         • 7-day trend per core & skill using Events{'\n'}
         • Skill-level streak comparisons
       </Text>
+      <FinanceAnalytics />
     </ScrollView>
   );
 }

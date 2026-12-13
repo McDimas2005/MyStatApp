@@ -3,7 +3,7 @@ import { Animated, Easing, PanResponder, Platform, Pressable, StyleSheet, Text, 
 import { colors } from '../theme';
 import useReducedMotion from '../hooks/useReducedMotion';
 import { FinanceGlyph } from './FinanceControls';
-import { currentBudgetMonth, formatBudgetMonth, shiftBudgetMonth, summarizeBudget } from './budgetModel';
+import { currentBudgetMonth, formatBudgetMonth, shiftBudgetMonth, summarizeBudgetMonths } from './budgetModel';
 import { formatRupiah } from './goalModel';
 import { useSharedBudgetPlan } from './useBudgetPlan';
 
@@ -75,8 +75,9 @@ export default function MonthlyResults() {
     onPanResponderTerminate: () => slide(0),
   }).panHandlers;
 
-  const totals = summarizeBudget((entries ?? []).filter((entry) => entry.month === month));
+  const totals = summarizeBudgetMonths(entries ?? [], [month]).get(month);
   const rows = [
+    ['Carried over', totals.openingBalance, totals.openingBalance],
     ['Income', totals.income, totals.received],
     ['Spending', totals.expenses, totals.spent],
     ['Balance', totals.plannedBalance, totals.actualBalance],

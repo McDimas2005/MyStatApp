@@ -6,6 +6,7 @@ import {
   formatBudgetMonth,
   shiftBudgetMonth,
   summarizeBudget,
+  summarizeBudgetMonths,
   validateBudgetEntry,
 } from '../src/finance/budgetModel';
 import useBudgetPlan from '../src/finance/useBudgetPlan';
@@ -41,6 +42,26 @@ test('calculates planned and actual balances separately, including overspending'
   });
   expect(() => validateBudgetEntry({ ...income, amount: '-1' })).toThrow(/whole rupiah/);
   expect(() => validateBudgetEntry({ ...income, month: '2026-13' })).toThrow(/valid month/);
+});
+
+test('carries actual balances through skipped months and across years', () => {
+  const entries = [
+    { month: '2027-02', kind: 'income', amount: 1000, settled: false },
+    { month: '2026-12', kind: 'income', amount: 1500, settled: true },
+    { month: '2026-12', kind: 'expense', amount: 2000, settled: true },
+    { month: '2026-12', kind: 'income', amount: 9000, settled: false },
+    { month: '2027-02', kind: 'expense', amount: 300, settled: true },
+  ];
+  const totals = summarizeBudgetMonths(entries, ['2027-01', '2027-03']);
+  expect(totals.get('2026-12')).toMatchObject({ openingBalance: 0n, actualBalance: -500n });
+  expect(totals.get('2027-01')).toMatchObject({ openingBalance: -500n, plannedBalance: -500n, actualBalance: -500n });
+  expect(totals.get('2027-02')).toMatchObject({
+    openingBalance: -500n, plannedBalance: 200n, actualBalance: -800n, spent: 300n, received: 0n,
+  });
+  expect(totals.get('2027-03')).toMatchObject({ openingBalance: -800n, actualBalance: -800n });
+
+  const revised = entries.map((entry) => entry.amount === 9000 ? { ...entry, settled: true } : entry);
+  expect(summarizeBudgetMonths(revised, ['2027-03']).get('2027-03').openingBalance).toBe(8200n);
 });
 
 describe('budget persistence', () => {
@@ -97,6 +118,18 @@ describe('budget persistence', () => {
     await act(() => current.removeEntry(salary.id));
     expect(current.entries).toEqual([groceries]);
     expect(await AsyncStorage.getItem(KEYS.financeGoals)).toBe(goals);
+  });
+
+  it('adds and clears a category on an existing entry without changing its settlement', async () => {
+    await AsyncStorage.setItem(KEYS.budgetEntries, JSON.stringify([
+      { ...validateBudgetEntry({ ...income, settled: true }), id: 'existing' },
+    ]));
+    await mount();
+    expect(current.entries[0].categoryId).toBeUndefined();
+    await act(() => current.saveEntry('existing', { ...income, settled: true, categoryId: 'income-salary' }));
+    expect(current.entries[0]).toMatchObject({ categoryId: 'income-salary', settled: true });
+    await act(() => current.saveEntry('existing', { ...income, settled: true, categoryId: null }));
+    expect(current.entries[0]).toMatchObject({ categoryId: null, amount: 5000000, settled: true });
   });
 
   it('keeps the last saved value when a write fails and recovers for the next write', async () => {

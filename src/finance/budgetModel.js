@@ -30,7 +30,7 @@ export function formatBudgetMonth(month) {
   return MONTH_LABELS[Number(number) - 1] + ' ' + year;
 }
 
-export function validateBudgetEntry({ month, kind, name, amount, settled = false }) {
+export function validateBudgetEntry({ month, kind, name, amount, settled = false, categoryId }) {
   if (!isBudgetMonth(month)) {
     throw new Error('Choose a valid month.');
   }
@@ -43,7 +43,10 @@ export function validateBudgetEntry({ month, kind, name, amount, settled = false
     throw new Error('Enter a name up to 100 characters.');
   }
 
-  return { month, kind, name: trimmedName, amount: parseRupiah(amount), settled: settled === true };
+  return {
+    month, kind, name: trimmedName, amount: parseRupiah(amount), settled: settled === true,
+    ...(categoryId === undefined ? {} : { categoryId: typeof categoryId === 'string' && categoryId ? categoryId : null }),
+  };
 }
 
 export function summarizeBudget(entries) {
@@ -64,4 +67,27 @@ export function summarizeBudget(entries) {
   }
 
   return { income, expenses, received, spent, plannedBalance: income - expenses, actualBalance: received - spent };
+}
+
+export function summarizeBudgetMonths(entries, additionalMonths = []) {
+  const byMonth = new Map(additionalMonths.map((month) => [month, []]));
+  for (const entry of entries) {
+    if (!byMonth.has(entry.month)) byMonth.set(entry.month, []);
+    byMonth.get(entry.month).push(entry);
+  }
+
+  let openingBalance = 0n;
+  const totals = new Map();
+  for (const month of Array.from(byMonth.keys()).sort()) {
+    const summary = summarizeBudget(byMonth.get(month));
+    const actualBalance = openingBalance + summary.actualBalance;
+    totals.set(month, {
+      ...summary,
+      openingBalance,
+      plannedBalance: openingBalance + summary.plannedBalance,
+      actualBalance,
+    });
+    openingBalance = actualBalance;
+  }
+  return totals;
 }
