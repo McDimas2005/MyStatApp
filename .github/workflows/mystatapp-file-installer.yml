@@ -1,0 +1,140 @@
+name: Verify the MyStatApp APK through Android Package Installer
+
+on:
+  push:
+    branches: [build/mystatapp-v1.1-apk]
+    paths: [.github/workflows/mystatapp-file-installer.yml]
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  file-installer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 49089546792
+          name: MyStatApp-1.1-FinancePlanning
+          github-token: ${{ github.token }}
+          path: previous
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 49145876734
+          name: MyStatApp-1.1-Logo
+          github-token: ${{ github.token }}
+          path: updated
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Verify both APK files and prepare the installer check
+        run: |
+          set -o pipefail
+          prior=previous/MyStatApp-1.1-FinancePlanning.apk
+          updated=updated/MyStatApp-1.1-Logo.apk
+          printf '%s  %s\n' \
+            44314fa20ee7e9372eeaa9b2caeeafe85679cc4067e72278bdf39ad63a1027ad "$prior" \
+            7367f61e84c119c85eef9ece0f7fdac513bbf70c51bfc6ec7d8f8526faffbaf0 "$updated" | sha256sum -c -
+          test "$(stat -c %s "$updated")" = 63607462
+          unzip -tq "$updated"
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          if [ ! -x "$tools/apksigner" ]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0'
+          fi
+          for apk in "$prior" "$updated"; do
+            "$tools/apksigner" verify --verbose --print-certs "$apk" | tee "$RUNNER_TEMP/signature.txt"
+            grep -F 'Signer #1 certificate SHA-256 digest: fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c' "$RUNNER_TEMP/signature.txt"
+            "$tools/aapt2" dump badging "$apk" | sed -n '/^package:/p; /^sdkVersion:/p; /^native-code:/p'
+            "$tools/zipalign" -c -P 16 4 "$apk"
+          done
+          sudo chmod a+rw /dev/kvm
+          cat > "$RUNNER_TEMP/check-package-installer.py" <<'PY'
+          import re
+          import subprocess
+          import time
+          import xml.etree.ElementTree as ET
+
+          def adb(*args):
+              return subprocess.check_output(('adb', *args), text=True, timeout=30)
+
+          def snapshot():
+              adb('shell', 'uiautomator', 'dump', '/sdcard/mystat-installer.xml')
+              xml = adb('exec-out', 'cat', '/sdcard/mystat-installer.xml')
+              return list(ET.fromstring(xml).iter('node'))
+
+          def find(*labels, attempts=8):
+              seen = []
+              for _ in range(attempts):
+                  try:
+                      nodes = snapshot()
+                      seen = [n.get('text') or n.get('content-desc') for n in nodes]
+                      for node in nodes:
+                          if node.get('text') in labels or node.get('content-desc') in labels:
+                              return node
+                  except (subprocess.SubprocessError, ET.ParseError):
+                      pass
+                  time.sleep(1)
+              raise LookupError(f'Expected {labels!r}. Android showed {[label for label in seen if label]!r}')
+
+          def tap(node):
+              left, top, right, bottom = map(int, re.findall(r'\d+', node.attrib['bounds']))
+              adb('shell', 'input', 'tap', str((left + right) // 2), str((top + bottom) // 2))
+
+          def try_shell(*args):
+              result = subprocess.run(('adb', 'shell', *args), text=True, capture_output=True, timeout=30)
+              print(result.stdout + result.stderr, flush=True)
+              return result
+
+          name = 'MyStatApp-1.1-Logo.apk'
+          try:
+              packages = adb('shell', 'pm', 'list', 'packages', 'documentsui').splitlines()
+              for line in packages:
+                  package = line.removeprefix('package:').strip()
+                  try_shell('appops', 'set', package, 'REQUEST_INSTALL_PACKAGES', 'allow')
+              try_shell('content', 'call', '--uri', 'content://media', '--method', 'scan_file',
+                        '--arg', '/sdcard/Download/' + name)
+              try_shell('am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d',
+                        'content://com.android.providers.downloads.documents/root/downloads',
+                        '-t', 'vnd.android.document/root')
+              try:
+                  file_row = find(name, attempts=3)
+              except LookupError:
+                  try_shell('am', 'start', '-W', '-a', 'android.intent.action.VIEW_DOWNLOADS')
+                  file_row = find(name)
+              tap(file_row)
+              button = find('Update', 'Install')
+              print('Android Package Installer opened the file and offered ' + button.get('text', ''), flush=True)
+              tap(button)
+              for _ in range(15):
+                  version = adb('shell', 'dumpsys', 'package', 'com.dimascorp.mystat')
+                  if 'versionCode=8 ' in version:
+                      print('Files → Package Installer upgraded MyStatApp to build 8.', flush=True)
+                      break
+                  time.sleep(1)
+              else:
+                  raise RuntimeError('Package Installer did not install build 8.')
+          except (LookupError, RuntimeError, subprocess.SubprocessError) as exc:
+              print('::error title=Android file installer::' + str(exc).replace('\n', ' '))
+              print(adb('logcat', '-d', '-s', 'PackageInstaller:V', 'PackageManager:W', 'PackageInstallerSession:W')[-6000:])
+              raise
+          PY
+      - name: Open the downloaded APK in Android Package Installer
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: |
+            adb install previous/MyStatApp-1.1-FinancePlanning.apk
+            adb shell dumpsys package com.dimascorp.mystat | grep 'versionCode=6 '
+            adb shell mkdir -p /sdcard/Download
+            adb push updated/MyStatApp-1.1-Logo.apk /sdcard/Download/MyStatApp-1.1-Logo.apk
+            python3 "$RUNNER_TEMP/check-package-installer.py"
+            adb shell am start -W -n com.dimascorp.mystat/.MainActivity | tee "$RUNNER_TEMP/launch.txt"
+            grep 'Status: ok' "$RUNNER_TEMP/launch.txt"
