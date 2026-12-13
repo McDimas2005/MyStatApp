@@ -91,7 +91,11 @@ jobs:
 
           name = 'MyStatApp-1.1-Logo.apk'
           try:
-              packages = adb('shell', 'pm', 'list', 'packages', 'documentsui').splitlines()
+              packages = [
+                  line
+                  for name_filter in ('documentsui', 'downloads')
+                  for line in adb('shell', 'pm', 'list', 'packages', name_filter).splitlines()
+              ]
               for line in packages:
                   package = line.removeprefix('package:').strip()
                   try_shell('appops', 'set', package, 'REQUEST_INSTALL_PACKAGES', 'allow')
@@ -106,7 +110,12 @@ jobs:
                   try_shell('am', 'start', '-W', '-a', 'android.intent.action.VIEW_DOWNLOADS')
                   file_row = find(name)
               tap(file_row)
-              button = find('Update', 'Install')
+              button = find('Update', 'Install', 'Settings')
+              if button.get('text') == 'Settings':
+                  tap(button)
+                  tap(find('Allow from this source'))
+                  adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
+                  button = find('Update', 'Install')
               print('Android Package Installer opened the file and offered ' + button.get('text', ''), flush=True)
               tap(button)
               for _ in range(15):
