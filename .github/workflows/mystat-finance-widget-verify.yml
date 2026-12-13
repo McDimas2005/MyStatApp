@@ -38,18 +38,24 @@ jobs:
               return subprocess.check_output(['adb', *args], text=True)
 
           def find(label):
+              labels = []
               for _ in range(10):
                   try:
                       adb('shell', 'uiautomator', 'dump', '/sdcard/mystat-window.xml')
                       xml = adb('exec-out', 'cat', '/sdcard/mystat-window.xml')
+                      labels = []
                       for node in ET.fromstring(xml).iter('node'):
                           text = node.get('text', '')
                           description = node.get('content-desc', '')
+                          if text or description:
+                              labels.append((text, description))
                           if text == label or description == label or description.startswith(label + ','):
                               return node
                   except (subprocess.CalledProcessError, ET.ParseError):
                       pass
                   time.sleep(1)
+              print(f'UI text and descriptions: {labels}')
+              print('\n'.join(adb('logcat', '-d', '-s', 'ReactNativeJS:V', 'AndroidRuntime:E', 'ReactNative:E').splitlines()[-60:]))
               raise SystemExit(f'Android did not show {label!r}.')
 
           def tap(label):
@@ -57,9 +63,17 @@ jobs:
               x1, y1, x2, y2 = (int(n) for n in re.findall(r'\d+', node.attrib['bounds']))
               adb('shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
 
-          adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', 'mystat://app/finance', '-n', 'com.dimascorp.mystat/.MainActivity')
+          find('MyStat Dashboard')
+          tap('MyFinance')
           find('Monthly results')
-          adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', 'mystat://app/finance/budget', '-n', 'com.dimascorp.mystat/.MainActivity')
+          print('Tab opened the MyFinance overview.')
+          adb('shell', 'am', 'force-stop', 'com.dimascorp.mystat')
+          def open_widget(path):
+              print(adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', 'mystat://app/finance' + path, '-n', 'com.dimascorp.mystat/.MainActivity'))
+          open_widget('')
+          find('Monthly results')
+          print('Cold-start savings widget link opened the overview.')
+          open_widget('/budget')
           find('Add income')
           find('Add spending')
           print('Monthly results and Finance Management opened after the update.')
