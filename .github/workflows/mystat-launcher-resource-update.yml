@@ -25,19 +25,32 @@ jobs:
           path: previous
       - name: Replace and verify launcher images in the previous APK
         run: |
-          tools="$(dirname "$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -type f -name aapt2 | sort -V | tail -n 1)")"
+          stage='Select installed Android build tools'
+          trap 'echo "::error title=Launcher packaging::$stage failed at line $LINENO"' ERR
+          tools="$(dirname "$(find -L "$ANDROID_HOME/build-tools" -maxdepth 2 -type f -name aapt2 | sort -V | tail -n 1)")"
+          test -x "$tools/aapt2"
+          test -x "$tools/zipalign"
+          test -x "$tools/apksigner"
           prior=previous/MyStatApp-1.1-FinancePlanning.apk
           updated="$RUNNER_TEMP/MyStatApp-1.1-LauncherIcon.apk"
           signer='Signer #1 certificate SHA-256 digest: fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c'
+          stage='Verify original signing certificate'
           "$tools/apksigner" verify --print-certs "$prior" | grep -F "$signer"
+          stage='Verify original APK version'
           "$tools/aapt2" dump badging "$prior" | grep -F "name='com.dimascorp.mystat' versionCode='6' versionName='1.1'"
+          stage='Read original APK resources'
           "$tools/aapt2" dump resources "$prior" > "$RUNNER_TEMP/prior-resources.txt"
+          stage='Replace launcher graphics and increment APK version'
           python3 - "$prior" "$RUNNER_TEMP" <<'PY'
           import re
           import struct
           import sys
           from pathlib import Path
           from zipfile import ZipFile
+
+          sys.excepthook = lambda kind, value, _trace: print(
+              f"::error title=Launcher images::{kind.__name__}: {value}", file=sys.stderr
+          )
 
           prior = Path(sys.argv[1])
           temp = Path(sys.argv[2])
@@ -46,10 +59,10 @@ jobs:
           icon = None
           for line in (temp / 'prior-resources.txt').read_text().splitlines():
               if line.lstrip().startswith('resource '):
-                  match = re.search(r'\bmipmap/(ic_launcher(?:_round)?)$', line)
+                  match = re.search(r'\bmipmap/(ic_launcher(?:_round)?)(?=\s|$)', line)
                   icon = match.group(1) if match else None
               if icon:
-                  match = re.search(r'\((mdpi|hdpi|xhdpi|xxhdpi|xxxhdpi)\) \(file\) (\S+)', line)
+                  match = re.search(r'\((mdpi|hdpi|xhdpi|xxhdpi|xxxhdpi)(?:-v\d+)?\) \(file\) (\S+)', line)
                   if match:
                       density, path = match.groups()
                       icons[path] = (source / f'mipmap-{density}' / f'{icon}.png').read_bytes()
@@ -104,9 +117,13 @@ jobs:
                       assert new.read(path) == old.read(path), path
           print('Replaced ten launcher PNGs and verified the rest of the APK payload.')
           PY
+          stage='Align new APK'
           "$tools/zipalign" -P 16 -f 4 "$RUNNER_TEMP/icon-unsigned.apk" "$RUNNER_TEMP/icon-aligned.apk"
+          stage='Sign new APK'
           "$tools/apksigner" sign --ks android/app/debug.keystore --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out "$updated" "$RUNNER_TEMP/icon-aligned.apk"
+          stage='Verify new signing certificate'
           "$tools/apksigner" verify --print-certs "$updated" | grep -F "$signer"
+          stage='Verify new APK version'
           "$tools/aapt2" dump badging "$updated" | grep -F "name='com.dimascorp.mystat' versionCode='7' versionName='1.1'"
       - uses: actions/upload-artifact@v4
         with:
