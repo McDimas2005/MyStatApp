@@ -54,8 +54,12 @@ jobs:
             centralMirror(project.repositories)
           }
           GRADLE
+          set -o pipefail
           for attempt in 1 2; do
-            if ./gradlew --no-daemon --console=plain --max-workers=3 -I "$RUNNER_TEMP/mystat-maven.init.gradle" -Dorg.gradle.java.home="$JAVA_HOME" :app:assembleRelease > "$RUNNER_TEMP/mystat-gradle.log" 2>&1; then
+            if timeout --kill-after=30s 18m ./gradlew --no-daemon --console=plain --max-workers=3 \
+              -I "$RUNNER_TEMP/mystat-maven.init.gradle" -Dorg.gradle.java.home="$JAVA_HOME" \
+              -Dorg.gradle.internal.http.connectionTimeout=20000 -Dorg.gradle.internal.http.socketTimeout=30000 \
+              :app:assembleRelease 2>&1 | tee "$RUNNER_TEMP/mystat-gradle.log"; then
               break
             fi
             tail -n 100 "$RUNNER_TEMP/mystat-gradle.log" | cut -c 1-350
