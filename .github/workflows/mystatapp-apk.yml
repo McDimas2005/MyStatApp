@@ -5,6 +5,11 @@ on:
     branches: [build/mystatapp-v1.1-apk]
     paths-ignore: [.github/workflows/mystatapp-file-installer.yml, .github/workflows/mystatapp-apk.yml, .github/workflows/mystatapp-apk-integrity.yml, .github/workflows/mystatapp-apk-install.yml, .github/workflows/mystat-finance-widget-verify.yml]
   workflow_dispatch:
+    inputs:
+      prebuilt_run_id:
+        description: Existing run containing the signed APK to verify and publish
+        required: false
+        type: string
 
 permissions:
   actions: read
@@ -12,6 +17,7 @@ permissions:
 
 jobs:
   android:
+    if: ${{ !inputs.prebuilt_run_id }}
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
@@ -124,6 +130,7 @@ jobs:
 
   android-upgrade:
     needs: android
+    if: ${{ always() && (needs.android.result == 'success' || (inputs.prebuilt_run_id && needs.android.result == 'skipped')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -136,6 +143,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: MyStatApp-1.1-Compatibility
+          run-id: ${{ inputs.prebuilt_run_id || github.run_id }}
+          github-token: ${{ github.token }}
           path: updated
       - name: Verify the previous APK and enable the emulator
         run: |
@@ -267,6 +276,7 @@ jobs:
                   version = adb('shell', 'dumpsys', 'package', 'com.dimascorp.mystat')
                   if 'versionCode=9 ' in version:
                       print('Files → Package Installer upgraded MyStatApp to build 9.', flush=True)
+                      tap(find('Open'))
                       break
                   time.sleep(1)
               else:
