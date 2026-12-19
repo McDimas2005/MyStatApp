@@ -1,6 +1,9 @@
 name: Render and verify all nine native widgets
 
 on:
+  push:
+    branches: [build/mystatapp-v1.1-apk]
+    paths: [.github/workflows/mystatapp-widget-preview.yml]
   workflow_dispatch:
     inputs:
       apk_run_id:
@@ -14,6 +17,7 @@ permissions:
 
 jobs:
   widgets:
+    if: ${{ github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
