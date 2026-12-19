@@ -14,6 +14,7 @@ fi
 cat > "$preview/AndroidManifest.xml" <<'MANIFEST'
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.dimascorp.widgetpreview">
     <uses-sdk android:minSdkVersion="35" android:targetSdkVersion="35" />
+    <queries><package android:name="com.dimascorp.mystat" /></queries>
     <application android:theme="@android:style/Theme.Material.NoActionBar" android:label="Widget verification">
         <activity android:name=".PreviewActivity" android:exported="true" />
     </application>
@@ -34,9 +35,14 @@ sleep 4
 adb shell input keyevent KEYCODE_HOME
 adb root
 adb wait-for-device
+seeded=false
 if adb shell id | grep -q 'uid=0'; then
     adb shell am kill "$package"
     sleep 1
+    pid=$(adb shell pidof "$package" | tr -d '\r' || true)
+    if [[ "$pid" =~ ^[0-9]+$ ]]; then
+        adb shell kill -9 "$pid"
+    fi
     month=$(adb shell date +%Y-%m | tr -d '\r')
     uid=$(adb shell pm list packages -U "$package" | sed -n 's/^package:com\.dimascorp\.mystat uid:\([0-9][0-9]*\).*$/\1/p' | tr -d '\r')
     test -n "$uid"
@@ -81,6 +87,7 @@ PY
     done
     adb shell chown "$uid:$uid" "$prefs"
     adb shell restorecon -R "$prefs"
+    seeded=true
 fi
 
 adb install "$preview/widget-preview.apk"
@@ -90,7 +97,7 @@ adb shell wm density 400
 for page in 1 2 3; do
     adb logcat -c
     adb shell am force-stop "$test_package"
-    adb shell am start -W -n "$test_package/.PreviewActivity" --ei page "$page"
+    adb shell am start -W -n "$test_package/.PreviewActivity" --ei page "$page" --ez seeded "$seeded"
     ready=0
     for attempt in $(seq 1 18); do
         adb logcat -d -s MyStatWidgetPreview AndroidRuntime > "$preview/view.log"
@@ -110,7 +117,7 @@ done
 
 adb logcat -c
 adb shell am force-stop "$test_package"
-adb shell am start -W -n "$test_package/.PreviewActivity" --ei page 1 --ez quickLog true
+adb shell am start -W -n "$test_package/.PreviewActivity" --ei page 1 --ez quickLog true --ez seeded "$seeded"
 for attempt in $(seq 1 10); do
     adb shell uiautomator dump /sdcard/widget-quick-log.xml >/dev/null || true
     if adb exec-out cat /sdcard/widget-quick-log.xml | grep -qi 'Quick Log'; then

@@ -13,13 +13,14 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 import android.view.View;
-import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public final class PreviewActivity extends Activity {
     private static final String APP = "com.dimascorp.mystat";
@@ -37,6 +38,7 @@ public final class PreviewActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
         try {
             widgetResources = getPackageManager().getResourcesForApplication(APP);
         } catch (Exception error) {
@@ -105,20 +107,27 @@ public final class PreviewActivity extends Activity {
         if (entry.bitmap) {
             return target instanceof ImageView image && image.getDrawable() instanceof BitmapDrawable;
         }
-        return target instanceof TextView label && label.getText().length() > 0;
+        if (!(target instanceof TextView label) || label.getText().length() == 0) {
+            return false;
+        }
+        if (!getIntent().getBooleanExtra("seeded", false)) {
+            return true;
+        }
+        String expected = entry.viewId.equals("finance_widget_saved") ? "Rp 1.850.000" : "Rp 1.250.000";
+        return expected.contentEquals(label.getText());
     }
 
     private void checkReady(int attempt) {
-        List<Entry> missing = entries.stream().filter(entry -> !isReady(entry)).toList();
+        List<Entry> missing = entries.stream().filter(entry -> !isReady(entry)).collect(Collectors.toList());
         if (!missing.isEmpty()) {
             if (attempt < 24) {
                 handler.postDelayed(() -> checkReady(attempt + 1), 500);
             } else {
-                Log.e(TAG, "Widget views missing: " + missing.stream().map(Entry::provider).toList());
+                Log.e(TAG, "Widget views missing: " + missing.stream().map(Entry::provider).collect(Collectors.toList()));
             }
             return;
         }
-        Log.i(TAG, "Rendered page " + page + ": " + entries.stream().map(Entry::provider).toList());
+        Log.i(TAG, "Rendered page " + page + ": " + entries.stream().map(Entry::provider).collect(Collectors.toList()));
         if (getIntent().getBooleanExtra("quickLog", false)) {
             int id = widgetResources.getIdentifier("widget_quick_log_button", "id", APP);
             View quick = findViewById(id);
