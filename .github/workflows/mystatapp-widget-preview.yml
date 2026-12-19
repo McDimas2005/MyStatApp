@@ -1,0 +1,60 @@
+name: Render and verify all nine native widgets
+
+on:
+  workflow_dispatch:
+    inputs:
+      apk_run_id:
+        description: Run containing the signed MyStatApp widget APK
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  widgets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.apk_run_id }}
+          github-token: ${{ github.token }}
+          name: MyStatApp-1.1-Widgets
+          path: updated
+      - run: sudo chmod a+rw /dev/kvm
+      - name: Render the actual launcher RemoteViews and test Quick Log
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash tools/android-widget-preview/render.sh
+      - name: Package screenshots for visual inspection
+        if: always()
+        run: |
+          screens="$RUNNER_TEMP/widget-preview/screens"
+          if [ -f "$screens/page-3.png" ]; then
+            montage "$screens/page-1.png" "$screens/page-2.png" "$screens/page-3.png" \
+              -geometry 340x630+6+0 -tile 3x1 -background '#0b0f1c' -quality 82 "$screens/overview.jpg"
+            printf 'WIDGET_PREVIEW_JPEG '
+            base64 -w0 "$screens/overview.jpg"
+            printf '\n'
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MyStatApp-Widget-Previews
+          path: ${{ runner.temp }}/widget-preview/screens/
+          if-no-files-found: error
+          retention-days: 7

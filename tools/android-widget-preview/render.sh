@@ -1,0 +1,126 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+preview="$RUNNER_TEMP/widget-preview"
+package=com.dimascorp.mystat
+test_package=com.dimascorp.widgetpreview
+mkdir -p "$preview/classes" "$preview/dex" "$preview/screens"
+tools="$ANDROID_HOME/build-tools/36.0.0"
+android_jar="$ANDROID_HOME/platforms/android-36/android.jar"
+if [[ ! -x "$tools/aapt2" || ! -f "$android_jar" ]]; then
+    "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0' 'platforms;android-36'
+fi
+
+cat > "$preview/AndroidManifest.xml" <<'MANIFEST'
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.dimascorp.widgetpreview">
+    <uses-sdk android:minSdkVersion="35" android:targetSdkVersion="35" />
+    <application android:theme="@android:style/Theme.Material.NoActionBar" android:label="Widget verification">
+        <activity android:name=".PreviewActivity" android:exported="true" />
+    </application>
+</manifest>
+MANIFEST
+javac --release 17 -cp "$android_jar" -d "$preview/classes" tools/android-widget-preview/PreviewActivity.java
+jar --create --file "$preview/classes.jar" -C "$preview/classes" .
+"$tools/d8" --min-api 35 --lib "$android_jar" --output "$preview/dex" "$preview/classes.jar"
+"$tools/aapt2" link -I "$android_jar" --manifest "$preview/AndroidManifest.xml" -o "$preview/unsigned.apk"
+(cd "$preview/dex" && zip -q "$preview/unsigned.apk" classes.dex)
+"$tools/zipalign" 4 "$preview/unsigned.apk" "$preview/aligned.apk"
+"$tools/apksigner" sign --ks android/app/debug.keystore --ks-key-alias androiddebugkey --ks-pass pass:android \
+    --out "$preview/widget-preview.apk" "$preview/aligned.apk"
+
+adb install updated/MyStatApp-1.1-Widgets.apk
+adb shell am start -W -n "$package/.MainActivity"
+sleep 4
+adb shell input keyevent KEYCODE_HOME
+adb root
+adb wait-for-device
+if adb shell id | grep -q 'uid=0'; then
+    adb shell am kill "$package"
+    sleep 1
+    month=$(adb shell date +%Y-%m | tr -d '\r')
+    uid=$(adb shell pm list packages -U "$package" | sed -n 's/^package:com\.dimascorp\.mystat uid:\([0-9][0-9]*\).*$/\1/p' | tr -d '\r')
+    test -n "$uid"
+    python3 - "$preview" "$month" <<'PY'
+import json
+import sys
+from pathlib import Path
+from xml.etree.ElementTree import Element, ElementTree, SubElement
+
+directory = Path(sys.argv[1])
+def preference(filename, values):
+    root = Element("map")
+    for key, value in values.items():
+        SubElement(root, "string", name=key).text = json.dumps(value)
+    ElementTree(root).write(directory / filename, encoding="utf-8", xml_declaration=True)
+
+cores = [
+    ("social", "Social", "SOC", "#22c55e", 780),
+    ("intelligence", "Intelligence", "INT", "#3b82f6", 920),
+    ("spiritual", "Spiritual", "SPI", "#8b5cf6", 680),
+    ("health", "Health", "HEA", "#f97316", 810),
+    ("selfcontrol", "Self-Control", "SEL", "#ec4899", 810),
+]
+preference("my_stat_widget.xml", {"widget_payload": {
+    "totalScore": 4000, "averageScore": 800, "averageScoreTarget": 1000,
+    "totalScoreLabel": "4,000", "averageScoreLabel": "800", "compactNumbers": False,
+    "cores": [{"id": "core-" + key, "name": name, "label": label, "color": color, "totalScore": score}
+              for key, name, label, color, score in cores],
+}})
+preference("my_finance_widgets.xml", {
+    "savings": {"goals": 3, "ready": 1, "saved": "Rp 1.850.000"},
+    "budget": {sys.argv[2]: {"projected": "Rp 850.000", "actual": "Rp 1.250.000",
+                              "received": "Rp 3.000.000", "paid": "Rp 1.750.000"}},
+})
+PY
+    prefs="/data/user/0/$package/shared_prefs"
+    adb shell mkdir -p "$prefs"
+    for name in my_stat_widget my_finance_widgets; do
+        adb push "$preview/$name.xml" "$prefs/$name.xml"
+        adb shell chown "$uid:$uid" "$prefs/$name.xml"
+        adb shell chmod 660 "$prefs/$name.xml"
+    done
+    adb shell chown "$uid:$uid" "$prefs"
+    adb shell restorecon -R "$prefs"
+fi
+
+adb install "$preview/widget-preview.apk"
+adb shell cmd appwidget grantbind --package "$test_package" --user 0
+adb shell wm size 1080x2000
+adb shell wm density 400
+for page in 1 2 3; do
+    adb logcat -c
+    adb shell am force-stop "$test_package"
+    adb shell am start -W -n "$test_package/.PreviewActivity" --ei page "$page"
+    ready=0
+    for attempt in $(seq 1 18); do
+        adb logcat -d -s MyStatWidgetPreview AndroidRuntime > "$preview/view.log"
+        if grep -F "Rendered page $page:" "$preview/view.log"; then
+            ready=1
+            break
+        fi
+        sleep 1
+    done
+    if [[ "$ready" != 1 ]]; then
+        cat "$preview/view.log"
+        exit 1
+    fi
+    sleep 1
+    adb exec-out screencap -p > "$preview/screens/page-$page.png"
+done
+
+adb logcat -c
+adb shell am force-stop "$test_package"
+adb shell am start -W -n "$test_package/.PreviewActivity" --ei page 1 --ez quickLog true
+for attempt in $(seq 1 10); do
+    adb shell uiautomator dump /sdcard/widget-quick-log.xml >/dev/null || true
+    if adb exec-out cat /sdcard/widget-quick-log.xml | grep -qi 'Quick Log'; then
+        adb shell dumpsys activity activities > "$preview/activities.txt"
+        if grep -E 'topResumedActivity.*com.dimascorp.mystat|mResumedActivity.*com.dimascorp.mystat' "$preview/activities.txt"; then
+            echo 'The redesigned Quick Log button opened MyStatApp.'
+            exit 0
+        fi
+    fi
+    sleep 1
+done
+echo 'The redesigned Quick Log button did not open MyStatApp.' >&2
+exit 1
