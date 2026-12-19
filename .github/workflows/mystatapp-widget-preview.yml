@@ -48,11 +48,10 @@ jobs:
         if: always()
         run: |
           screens="$RUNNER_TEMP/widget-preview/screens"
-          if [ -f "$screens/page-3.png" ]; then
-            montage "$screens/page-1.png" "$screens/page-2.png" "$screens/page-3.png" \
+          if [ -f "$screens/page-1.png" ]; then
+            montage "$screens"/page-*.png \
               -geometry 340x630+6+0 -tile 3x1 -background '#0b0f1c' -quality 82 "$screens/overview.jpg"
-            printf 'WIDGET_PREVIEW_JPEG '
-            base64 -w0 "$screens/overview.jpg"
+            base64 -w4096 "$screens/overview.jpg" | sed 's/^/WIDGET_PREVIEW_JPEG /'
             printf '\n'
           fi
       - uses: actions/upload-artifact@v4

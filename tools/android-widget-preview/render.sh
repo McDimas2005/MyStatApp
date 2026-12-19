@@ -161,7 +161,8 @@ adb shell am force-stop "$test_package"
 adb shell am start -W -n "$test_package/.PreviewActivity" --ei page 1 --ez quickLog true --ez seeded "$seeded"
 for attempt in $(seq 1 10); do
     adb shell uiautomator dump /sdcard/widget-quick-log.xml >/dev/null || true
-    if adb exec-out cat /sdcard/widget-quick-log.xml | grep -qi 'Quick Log'; then
+    adb exec-out cat /sdcard/widget-quick-log.xml > "$preview/quick-log.xml" || true
+    if grep -qi 'text="Quick Log"' "$preview/quick-log.xml"; then
         adb shell dumpsys activity activities > "$preview/activities.txt"
         if grep -E 'topResumedActivity.*com.dimascorp.mystat|mResumedActivity.*com.dimascorp.mystat' "$preview/activities.txt"; then
             echo 'The redesigned Quick Log button opened MyStatApp.'
