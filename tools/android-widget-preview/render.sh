@@ -29,7 +29,7 @@ jar --create --file "$preview/classes.jar" -C "$preview/classes" .
 "$tools/apksigner" sign --ks android/app/debug.keystore --ks-key-alias androiddebugkey --ks-pass pass:android \
     --out "$preview/widget-preview.apk" "$preview/aligned.apk"
 
-adb install updated/MyStatApp-1.1-Widgets.apk
+adb install updated/MyStatApp-1.1-Widgets*.apk
 adb shell am start -W -n "$package/.MainActivity"
 sleep 4
 adb shell input keyevent KEYCODE_HOME
