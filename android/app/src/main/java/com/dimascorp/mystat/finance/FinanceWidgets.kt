@@ -83,12 +83,21 @@ abstract class FinanceWidget(
       val previousMonth = if (budget == null) data.keys().asSequence().filter { it < key }.maxOrNull() else null
       val carried = previousMonth?.let { data.optJSONObject(it)?.optString("actual", zero) } ?: zero
       view.setTextViewText(R.id.finance_widget_month, month)
-      view.setTextViewText(R.id.finance_widget_projected, budget?.optString("projected", zero) ?: carried)
-      view.setTextViewText(R.id.finance_widget_actual, budget?.optString("actual", zero) ?: carried)
+      val projected = budget?.optString("projected", zero) ?: carried
+      val actual = budget?.optString("actual", zero) ?: carried
+      view.setTextViewText(R.id.finance_widget_projected, projected)
+      view.setTextViewText(R.id.finance_widget_actual, actual)
+      view.setTextColor(R.id.finance_widget_projected, balanceColor(context, projected))
+      view.setTextColor(R.id.finance_widget_actual, balanceColor(context, actual))
       view.setTextViewText(R.id.finance_widget_received, budget?.optString("received", zero) ?: zero)
       view.setTextViewText(R.id.finance_widget_paid, budget?.optString("paid", zero) ?: zero)
     }
     manager.updateAppWidget(ids, view)
+  }
+
+  private fun balanceColor(context: Context, value: String): Int {
+    val color = if ('-' in value || '−' in value) R.color.widget_chart_coral else R.color.widget_chart_mint
+    return context.getColor(color)
   }
 
   override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, newOptions: Bundle) {

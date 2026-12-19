@@ -2,14 +2,14 @@
     <string name="app_name">MyStatApp</string>
     <string name="widget_description">Home screen snapshot with MyStat radar, average score, and total score.</string>
     <string name="widget_radar_2x2_label">MyStat Radar 2x2</string>
-    <string name="widget_pie_2x2_label">MyStat Pie 2x2</string>
+    <string name="widget_pie_2x2_label">MyStat Average Target 2x2</string>
     <string name="widget_radar_total_average_4x2_label">MyStat Scores 4x2</string>
     <string name="widget_radar_average_quick_log_4x2_label">MyStat Quick 4x2</string>
     <string name="widget_radar_score_quick_log_4x3_label">MyStat Quick 4x3</string>
     <string name="widget_target_progress_4x4_label">MyStat Target 4x4</string>
     <string name="widget_total_progress_4x4_label">MyStat Totals 4x4</string>
     <string name="widget_radar_2x2_description">Fixed 2x2 MyStat radar chart widget.</string>
-    <string name="widget_pie_2x2_description">Fixed 2x2 MyStat average target pie widget.</string>
+    <string name="widget_pie_2x2_description">MyStat average score progress toward its target.</string>
     <string name="widget_radar_average_quick_log_4x2_description">Fixed 4x2 MyStat radar, average, and quick log widget.</string>
     <string name="widget_radar_score_quick_log_4x3_description">Fixed 4x3 MyStat radar, scores, and quick log widget.</string>
     <string name="widget_target_progress_4x4_description">Fixed 4x4 MyStat core target progress widget.</string>
@@ -30,7 +30,7 @@
     <string name="finance_widget_budget_name">MyFinance Monthly Budget</string>
     <string name="finance_widget_savings_desc">Total saved and purchase goals ready to buy.</string>
     <string name="finance_widget_budget_desc">Projected and actual balances for this month.</string>
-    <string name="finance_widget_savings_title">MyFinance • Savings</string>
+    <string name="finance_widget_savings_title">Savings</string>
     <string name="finance_widget_budget_title">Monthly budget</string>
     <string name="finance_widget_month_placeholder">This month</string>
     <string name="finance_widget_zero">Rp 0</string>
@@ -40,4 +40,14 @@
     <string name="finance_widget_received_label">Received</string>
     <string name="finance_widget_paid_label">Paid</string>
     <string name="finance_widget_ready_preview">0 of 0 goals ready</string>
+    <string name="widget_quick_log_button_text">+  Quick Log</string>
+    <string name="widget_core_target_title">CORE TARGET</string>
+    <string name="widget_core_totals_title">CORE TOTALS</string>
+    <string name="widget_total_short">Total</string>
+    <string name="widget_average_target_top">AVERAGE</string>
+    <string name="widget_average_target_bottom">TARGET</string>
+    <string name="widget_percent_label">%1$d%%</string>
+    <string name="widget_average_target_accessibility">Average target, %1$d percent</string>
+    <string name="widget_chart_sync_title">Open MyStatApp</string>
+    <string name="widget_chart_sync_caption">to sync widget data</string>
 </resources>

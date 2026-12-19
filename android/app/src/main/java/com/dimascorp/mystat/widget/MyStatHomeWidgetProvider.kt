@@ -89,6 +89,9 @@ abstract class BaseMyStatWidgetProvider(
 
         WidgetVariant.Pie2x2 -> {
           views.setImageViewBitmap(R.id.widget_chart, WidgetPieRenderer.createBitmap(context, payload, dp(context, 184f)))
+          views.setContentDescription(R.id.widget_chart, context.getString(
+            R.string.widget_average_target_accessibility, (WidgetPieRenderer.progress(payload) * 100).toInt(),
+          ))
         }
 
         WidgetVariant.RadarTotalAverage4x2 -> {
@@ -105,18 +108,14 @@ abstract class BaseMyStatWidgetProvider(
           views.setOnClickPendingIntent(R.id.widget_quick_log_button, quickLogIntent)
         }
 
-        WidgetVariant.TargetProgress4x4 -> {
-          views.setImageViewBitmap(
-            R.id.widget_chart,
-            WidgetProgressRenderer.createTargetBitmap(context, payload, dp(context, 286f), dp(context, 286f)),
-          )
-        }
-
-        WidgetVariant.TotalProgress4x4 -> {
-          views.setImageViewBitmap(
-            R.id.widget_chart,
-            WidgetProgressRenderer.createTotalBitmap(context, payload, dp(context, 286f), dp(context, 286f)),
-          )
+        WidgetVariant.TargetProgress4x4, WidgetVariant.TotalProgress4x4 -> {
+          val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
+          val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 286).coerceIn(200, 500)
+          val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, width).coerceIn(200, 540)
+          views.setImageViewBitmap(R.id.widget_chart, WidgetProgressRenderer.createBitmap(
+            context, payload, dp(context, width.toFloat()), dp(context, height.toFloat()),
+            target = variant == WidgetVariant.TargetProgress4x4,
+          ))
         }
       }
 
@@ -149,13 +148,6 @@ abstract class BaseMyStatWidgetProvider(
           views.setTextViewText(R.id.widget_average_score, averageScore)
           views.setTextViewText(R.id.widget_average_caption, context.getString(R.string.widget_average_caption))
         }
-
-        else -> Unit
-      }
-
-      when (variant) {
-        WidgetVariant.RadarAverageQuickLog4x2,
-        WidgetVariant.RadarScoreQuickLog4x3 -> views.setTextViewText(R.id.widget_quick_log_button, context.getString(R.string.widget_quick_log_cta))
 
         else -> Unit
       }

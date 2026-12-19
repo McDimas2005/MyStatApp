@@ -12,6 +12,7 @@ data class WidgetCore(
   val label: String,
   val color: Int,
   val totalScore: Double,
+  val id: String = "",
 )
 
 data class WidgetPayload(
@@ -55,7 +56,8 @@ object WidgetDataStore {
               name = core.optString("name", "Core"),
               label = core.optString("label", "CORE"),
               color = parseColor(core.optString("color", "#0B3D91")),
-              totalScore = core.optDouble("totalScore", 0.0),
+              totalScore = core.optDouble("totalScore", 0.0).takeIf { it.isFinite() } ?: 0.0,
+              id = core.optString("id"),
             )
           )
         }
