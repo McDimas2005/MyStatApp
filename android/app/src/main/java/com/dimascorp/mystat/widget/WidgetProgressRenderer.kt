@@ -23,9 +23,9 @@ object WidgetProgressRenderer {
     heightPx: Int,
     target: Boolean,
   ): Bitmap {
-    val scale = min(1f, 840f / maxOf(widthPx, heightPx))
-    val width = (widthPx * scale).roundToInt().coerceAtLeast(1)
-    val height = (heightPx * scale).roundToInt().coerceAtLeast(1)
+    val scale = widgetBitmapScale(context, widthPx, heightPx)
+    val width = (widthPx * scale).toInt().coerceAtLeast(1)
+    val height = (heightPx * scale).toInt().coerceAtLeast(1)
     val logicalHeight = (WIDTH * height / width).coerceAtLeast(230f)
     val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap).apply { scale(width / WIDTH, height / logicalHeight) }

@@ -5,8 +5,21 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Typeface
+import android.hardware.display.DisplayManager
+import android.view.Display
 import com.dimascorp.mystat.R
 import java.util.Locale
+import kotlin.math.sqrt
+
+private const val MAX_WIDGET_BITMAP_PIXELS = 240_000L
+
+internal fun widgetBitmapScale(context: Context, width: Int, height: Int): Double {
+  // Widget updates share a system bitmap budget based on the primary display.
+  val mode = context.getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY)?.mode
+  val displayPixels = mode?.let { it.physicalWidth.toLong() * it.physicalHeight } ?: MAX_WIDGET_BITMAP_PIXELS
+  val maxPixels = minOf(displayPixels, MAX_WIDGET_BITMAP_PIXELS)
+  return sqrt(maxPixels.toDouble() / (width.toLong() * height)).coerceAtMost(1.0)
+}
 
 internal enum class WidgetCoreStyle(
   val id: String,

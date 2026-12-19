@@ -26,7 +26,8 @@ object WidgetRadarRenderer {
   private const val GRID_LEVELS = 4
 
   fun createBitmap(context: Context, payload: WidgetPayload?, sizePx: Int): Bitmap {
-    val size = sizePx.coerceIn(200, 640)
+    val requestedSize = sizePx.coerceIn(200, 640)
+    val size = (requestedSize * widgetBitmapScale(context, requestedSize, requestedSize)).toInt().coerceAtLeast(1)
     val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap).apply { scale(size / SIZE, size / SIZE) }
     val cores = payload.chartCores()
