@@ -91,9 +91,50 @@ PY
 fi
 
 adb install "$preview/widget-preview.apk"
-adb shell cmd appwidget grantbind --package "$test_package" --user 0
 adb shell wm size 1080x2000
 adb shell wm density 400
+# Approve the test launcher through Android's widget binding dialog.
+adb shell am start -W -n "$test_package/.PreviewActivity" --ei page 1 --ez seeded "$seeded"
+python3 - <<'BIND'
+import re
+import subprocess
+import time
+import xml.etree.ElementTree as ET
+
+def adb(*arguments):
+    return subprocess.check_output(["adb", *arguments], text=True, timeout=30)
+
+def snapshot():
+    adb("shell", "uiautomator", "dump", "/sdcard/widget-bind.xml")
+    return ET.fromstring(adb("exec-out", "cat", "/sdcard/widget-bind.xml")).iter("node")
+
+def tap(node):
+    left, top, right, bottom = map(int, re.findall(r"\d+", node.attrib["bounds"]))
+    adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
+
+last = []
+for _ in range(12):
+    if "Rendered page 1:" in adb("logcat", "-d", "-s", "MyStatWidgetPreview"):
+        break
+    try:
+        nodes = list(snapshot())
+        last = [node.get("text") for node in nodes if node.get("text")]
+        for node in nodes:
+            if "always allow" in node.get("text", "").lower() and node.get("checked") != "true":
+                tap(node)
+                break
+        for node in nodes:
+            if node.get("text", "").lower() in {"create", "allow", "add", "create widget", "add widget"}:
+                tap(node)
+                break
+    except (subprocess.SubprocessError, ET.ParseError):
+        pass
+    time.sleep(1)
+else:
+    print("Android widget binding dialog reported:", last)
+    print(adb("logcat", "-d", "-s", "MyStatWidgetPreview", "AndroidRuntime"))
+    raise SystemExit("Android did not render the first widget page after binding.")
+BIND
 for page in 1 2 3; do
     adb logcat -c
     adb shell am force-stop "$test_package"
