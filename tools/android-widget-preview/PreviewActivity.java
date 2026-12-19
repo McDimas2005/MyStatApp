@@ -170,12 +170,14 @@ public final class PreviewActivity extends Activity {
         }
         Log.i(TAG, "Rendered page " + page + ": " + entries.stream().map(Entry::provider).collect(Collectors.toList()));
         int id = widgetResources.getIdentifier("widget_quick_log_button", "id", APP);
-        View quick = findViewById(id);
-        if (quick != null) {
+        for (Entry entry : entries) {
+            View quick = entry.view.findViewById(id);
+            if (quick == null) continue;
             int[] location = new int[2];
             quick.getLocationOnScreen(location);
             Log.i(TAG, "Quick Log tap: " + (location[0] + quick.getWidth() / 2)
                     + " " + (location[1] + quick.getHeight() / 2));
+            break;
         }
     }
 
