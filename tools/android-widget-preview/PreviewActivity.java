@@ -169,12 +169,13 @@ public final class PreviewActivity extends Activity {
             return;
         }
         Log.i(TAG, "Rendered page " + page + ": " + entries.stream().map(Entry::provider).collect(Collectors.toList()));
-        if (getIntent().getBooleanExtra("quickLog", false)) {
-            int id = widgetResources.getIdentifier("widget_quick_log_button", "id", APP);
-            View quick = findViewById(id);
-            if (quick == null || !quick.performClick()) {
-                throw new IllegalStateException("The Quick Log button could not be clicked.");
-            }
+        int id = widgetResources.getIdentifier("widget_quick_log_button", "id", APP);
+        View quick = findViewById(id);
+        if (quick != null) {
+            int[] location = new int[2];
+            quick.getLocationOnScreen(location);
+            Log.i(TAG, "Quick Log tap: " + (location[0] + quick.getWidth() / 2)
+                    + " " + (location[1] + quick.getHeight() / 2));
         }
     }
 

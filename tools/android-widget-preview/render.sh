@@ -156,20 +156,46 @@ for page in 1 2 3; do
     adb exec-out screencap -p > "$preview/screens/page-$page.png"
 done
 
-adb logcat -c
-adb shell am force-stop "$test_package"
-adb shell am start -W -n "$test_package/.PreviewActivity" --ei page 1 --ez quickLog true --ez seeded "$seeded"
-for attempt in $(seq 1 10); do
-    adb shell uiautomator dump /sdcard/widget-quick-log.xml >/dev/null || true
-    adb exec-out cat /sdcard/widget-quick-log.xml > "$preview/quick-log.xml" || true
-    if grep -qi 'text="Quick Log"' "$preview/quick-log.xml"; then
-        adb shell dumpsys activity activities > "$preview/activities.txt"
-        if grep -E 'topResumedActivity.*com.dimascorp.mystat|mResumedActivity.*com.dimascorp.mystat' "$preview/activities.txt"; then
-            echo 'The redesigned Quick Log button opened MyStatApp.'
-            exit 0
+for page in 1 2; do
+    adb logcat -c
+    adb shell am force-stop "$test_package"
+    adb shell am start -W -n "$test_package/.PreviewActivity" --ei page "$page"
+    touch_point=""
+    for attempt in $(seq 1 15); do
+        touch_point=$(adb logcat -d -s MyStatWidgetPreview | sed -n 's/.*Quick Log tap: //p' | tail -1 | tr -d '\r')
+        if [[ "$touch_point" =~ ^[0-9]+[[:space:]][0-9]+$ ]]; then
+            break
         fi
+        sleep 1
+    done
+    if [[ ! "$touch_point" =~ ^[0-9]+[[:space:]][0-9]+$ ]]; then
+        adb logcat -d -s MyStatWidgetPreview AndroidRuntime
+        exit 1
     fi
-    sleep 1
+    read -r button_x button_y <<< "$touch_point"
+    adb shell input tap "$button_x" "$button_y"
+    opened=0
+    for attempt in $(seq 1 10); do
+        adb shell uiautomator dump /sdcard/widget-quick-log.xml >/dev/null || true
+        adb exec-out cat /sdcard/widget-quick-log.xml > "$preview/quick-log.xml" || true
+        if grep -qiE 'text="Quick Log"|text="No habits to log yet"' "$preview/quick-log.xml"; then
+            adb shell dumpsys activity activities > "$preview/activities.txt"
+            if grep -E 'topResumedActivity.*com.dimascorp.mystat|mResumedActivity.*com.dimascorp.mystat' "$preview/activities.txt"; then
+                echo "Quick Log opened in MyStatApp from widget page $page."
+                opened=1
+                break
+            fi
+        fi
+        sleep 1
+    done
+    if [[ "$opened" != 1 ]]; then
+        python3 - "$preview/quick-log.xml" <<'UI'
+import sys
+from xml.etree import ElementTree
+root = ElementTree.parse(sys.argv[1])
+print("Foreground labels:", [node.get("text") for node in root.iter("node") if node.get("text")])
+UI
+        adb logcat -d -s MyStatWidgetPreview ActivityTaskManager AndroidRuntime | grep -E 'MyStatWidgetPreview|com.dimascorp' | tail -30
+        exit 1
+    fi
 done
-echo 'The redesigned Quick Log button did not open MyStatApp.' >&2
-exit 1

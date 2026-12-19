@@ -49,8 +49,25 @@ jobs:
         run: |
           screens="$RUNNER_TEMP/widget-preview/screens"
           if [ -f "$screens/page-1.png" ]; then
-            montage "$screens"/page-*.png \
-              -geometry 340x630+6+0 -tile 3x1 -background '#0b0f1c' -quality 82 "$screens/overview.jpg"
+            python3 -m pip install --quiet --target "$RUNNER_TEMP/widget-preview/pylib" Pillow==11.3.0
+            PYTHONPATH="$RUNNER_TEMP/widget-preview/pylib" python3 - "$screens" <<'PREVIEW'
+          from pathlib import Path
+          import sys
+          from PIL import Image
+
+          screens = Path(sys.argv[1])
+          pages = []
+          for path in sorted(screens.glob("page-*.png")):
+              page = Image.open(path).convert("RGB")
+              page.thumbnail((340, 630), Image.Resampling.LANCZOS)
+              pages.append(page)
+          overview = Image.new("RGB", (sum(page.width + 12 for page in pages), max(page.height for page in pages)), "#0b0f1c")
+          offset = 6
+          for page in pages:
+              overview.paste(page, (offset, 0))
+              offset += page.width + 12
+          overview.save(screens / "overview.jpg", quality=82)
+          PREVIEW
             base64 -w4096 "$screens/overview.jpg" | sed 's/^/WIDGET_PREVIEW_JPEG /'
             printf '\n'
           fi
