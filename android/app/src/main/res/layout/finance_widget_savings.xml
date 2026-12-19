@@ -6,12 +6,59 @@
     android:background="@drawable/widget_radar_shell"
     android:gravity="center_vertical"
     android:orientation="vertical"
-    android:padding="9dp">
-        <TextView android:layout_width="match_parent" android:layout_height="14dp" android:text="@string/finance_widget_savings_title" android:textSize="11sp" android:textColor="@color/widget_chart_mint" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:fontFamily="sans-serif-medium" />
-        <TextView android:id="@+id/finance_widget_saved" android:layout_width="match_parent" android:layout_height="27dp" android:text="@string/finance_widget_zero" android:textSize="24sp" android:textColor="@color/widget_text_inverse" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:fontFamily="sans-serif-medium" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="24sp" android:autoSizeStepGranularity="1sp" />
-        <ProgressBar android:id="@+id/finance_widget_progress" style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="4dp"
-            android:layout_marginBottom="5dp" android:progressTint="@color/widget_chart_mint"
-            android:progressBackgroundTint="@color/widget_chart_track" />
-        <TextView android:id="@+id/finance_widget_goals" android:layout_width="match_parent" android:layout_height="14dp" android:text="@string/finance_widget_ready_preview" android:textSize="11sp" android:textColor="@color/widget_chart_label" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:fontFamily="sans-serif-medium" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="11sp" android:autoSizeStepGranularity="1sp" />
+    android:padding="11dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="18dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/widget_glyph_savings" />
+
+        <TextView
+            style="@style/LauncherWidgetCaption"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:text="@string/finance_widget_savings_title"
+            android:textColor="@color/widget_text_primary"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/finance_widget_saved"
+        style="@style/LauncherWidgetValue"
+        android:layout_width="match_parent"
+        android:layout_height="33dp"
+        android:layout_marginTop="4dp"
+        android:autoSizeMaxTextSize="27sp"
+        android:text="@string/finance_widget_zero" />
+
+    <ProgressBar
+        android:id="@+id/finance_widget_progress"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="7dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="6dp"
+        android:minHeight="7dp"
+        android:maxHeight="7dp"
+        android:progressDrawable="@drawable/widget_savings_progress" />
+
+    <TextView
+        android:id="@+id/finance_widget_goals"
+        style="@style/LauncherWidgetCaption"
+        android:layout_width="match_parent"
+        android:layout_height="14dp"
+        android:autoSizeTextType="uniform"
+        android:autoSizeMinTextSize="8sp"
+        android:autoSizeMaxTextSize="11sp"
+        android:autoSizeStepGranularity="1sp"
+        android:text="@string/finance_widget_ready_preview" />
 </LinearLayout>

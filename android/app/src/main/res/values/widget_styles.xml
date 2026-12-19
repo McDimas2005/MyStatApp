@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="LauncherWidgetCaption">
+        <item name="android:textColor">@color/widget_text_secondary</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+    <style name="LauncherWidgetValue">
+        <item name="android:textColor">@color/widget_text_primary</item>
+        <item name="android:fontFamily">sans-serif-black</item>
+        <item name="android:textSize">30sp</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">11sp</item>
+        <item name="android:autoSizeMaxTextSize">30sp</item>
+        <item name="android:autoSizeStepGranularity">1sp</item>
+    </style>
+    <style name="LauncherWidgetQuickLog">
+        <item name="android:background">@drawable/widget_primary_button</item>
+        <item name="android:gravity">center</item>
+        <item name="android:text">@string/widget_quick_log_button_text</item>
+        <item name="android:contentDescription">@string/widget_quick_log_cta</item>
+        <item name="android:textColor">@color/widget_button_ink</item>
+        <item name="android:fontFamily">sans-serif-black</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="LauncherWidgetFinanceValue" parent="LauncherWidgetValue">
+        <item name="android:textColor">@color/widget_chart_mint</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:autoSizeMaxTextSize">22sp</item>
+    </style>
+</resources>

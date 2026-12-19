@@ -3,109 +3,58 @@ package com.dimascorp.mystat.widget
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.LinearGradient
+import android.graphics.Color
+import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
+import android.graphics.SweepGradient
 import com.dimascorp.mystat.R
-import kotlin.math.max
-import kotlin.math.min
 
 object WidgetPieRenderer {
+  fun progress(payload: WidgetPayload?): Double {
+    val target = payload?.averageScoreTarget?.takeIf { it.isFinite() && it > 0.0 } ?: return 0.0
+    val score = payload.averageScore.takeIf { it.isFinite() } ?: return 0.0
+    return (score / target).coerceIn(0.0, 1.0)
+  }
+
   fun createBitmap(context: Context, payload: WidgetPayload?, sizePx: Int): Bitmap {
-    val safeSize = max(sizePx, dp(context, 132f))
-    val bitmap = Bitmap.createBitmap(safeSize, safeSize, Bitmap.Config.ARGB_8888)
-    val canvas = Canvas(bitmap)
-    val density = context.resources.displayMetrics.density
-    val center = safeSize / 2f
-    val panelRect = RectF(0f, 0f, safeSize.toFloat(), safeSize.toFloat())
-    val radius = safeSize * 0.34f
-    val pieRect = RectF(center - radius, center - radius, center + radius, center + radius)
+    val size = sizePx.coerceIn(200, 640)
+    val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap).apply { scale(size / 200f, size / 200f) }
+    val center = 100f
+    val ring = RectF(26f, 26f, 174f, 174f)
+    val track = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+      style = Paint.Style.STROKE
+      color = context.getColor(R.color.widget_chart_track)
+      strokeWidth = 15f
+    }
+    val cyan = context.getColor(R.color.widget_chart_teal)
+    val violet = context.getColor(R.color.widget_chart_violet)
+    val mint = context.getColor(R.color.widget_chart_mint)
+    val gradient = SweepGradient(center, center, intArrayOf(cyan, violet, cyan, mint, cyan), null)
+    gradient.setLocalMatrix(Matrix().apply { setRotate(-90f, center, center) })
+    val ringPaint = Paint(track).apply {
+      strokeCap = Paint.Cap.ROUND
+      shader = gradient
+    }
+    val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+      shader = RadialGradient(center, center, 88f, intArrayOf(
+        Color.TRANSPARENT, 0x0E6285ED, 0x1D4B88D8, Color.TRANSPARENT,
+      ), floatArrayOf(0f, 0.60f, 0.84f, 1f), Shader.TileMode.CLAMP)
+    }
 
-    val panelPaint =
-      Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        shader =
-          LinearGradient(
-            0f,
-            0f,
-            safeSize.toFloat(),
-            safeSize.toFloat(),
-            context.getColor(R.color.widget_radar_start),
-            context.getColor(R.color.widget_radar_end),
-            Shader.TileMode.CLAMP,
-          )
-      }
-    val trackPaint =
-      Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.FILL
-        color = context.getColor(R.color.widget_chart_track)
-      }
-    val progressPaint =
-      Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.FILL
-        shader =
-          LinearGradient(
-            pieRect.left,
-            pieRect.top,
-            pieRect.right,
-            pieRect.bottom,
-            context.getColor(R.color.widget_chart_mint),
-            context.getColor(R.color.widget_chart_teal),
-            Shader.TileMode.CLAMP,
-          )
-      }
-    val holePaint =
-      Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.FILL
-        color = context.getColor(R.color.widget_chart_hole)
-      }
-    val valuePaint =
-      Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = context.getColor(R.color.widget_text_inverse)
-        textAlign = Paint.Align.CENTER
-        textSize = sp(context, 24f).toFloat()
-        typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
-      }
-    val captionPaint =
-      Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = context.getColor(R.color.widget_chart_muted)
-        textAlign = Paint.Align.CENTER
-        textSize = sp(context, 10f).toFloat()
-        typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
-      }
+    canvas.drawCircle(center, center, 88f, glow)
+    canvas.drawOval(ring, track)
+    val fraction = progress(payload)
+    if (fraction > 0) canvas.drawArc(ring, -90f, (fraction * 360f).toFloat(), false, ringPaint)
 
-    canvas.drawRoundRect(panelRect, 22f * density, 22f * density, panelPaint)
-    canvas.drawCircle(center, center, radius, trackPaint)
-
-    val target = payload?.averageScoreTarget?.takeIf { it > 0.0 } ?: 0.0
-    val rawProgress = if (target > 0.0) (payload?.averageScore ?: 0.0) / target else 0.0
-    val progress = min(max(rawProgress, 0.0), 1.0)
-    canvas.drawArc(pieRect, -90f, (progress * 360.0).toFloat(), true, progressPaint)
-    canvas.drawCircle(center, center, radius * 0.56f, holePaint)
-
-    val percentLabel = "${(progress * 100.0).toInt()}%"
-    drawCenteredText(canvas, percentLabel, center, center - (2f * density), valuePaint)
-    drawCenteredText(canvas, "AVERAGE TARGET", center, center + (24f * density), captionPaint)
-
+    val percent = chartText(context, R.color.widget_text_inverse, 42f, Paint.Align.CENTER)
+    val caption = chartText(context, R.color.widget_chart_label, 12f, Paint.Align.CENTER)
+    canvas.drawTextAtCenter(context.getString(R.string.widget_percent_label, (fraction * 100).toInt()), center, 90f, percent)
+    canvas.drawTextAtCenter(context.getString(R.string.widget_average_target_top), center, 115f, caption)
+    canvas.drawTextAtCenter(context.getString(R.string.widget_average_target_bottom), center, 129f, caption)
     return bitmap
-  }
-
-  private fun drawCenteredText(
-    canvas: Canvas,
-    value: String,
-    x: Float,
-    y: Float,
-    paint: Paint,
-  ) {
-    val metrics = paint.fontMetrics
-    canvas.drawText(value, x, y - ((metrics.ascent + metrics.descent) / 2f), paint)
-  }
-
-  private fun dp(context: Context, value: Float): Int {
-    return (value * context.resources.displayMetrics.density).toInt()
-  }
-
-  private fun sp(context: Context, value: Float): Int {
-    return (value * context.resources.displayMetrics.scaledDensity).toInt()
   }
 }
